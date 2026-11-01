@@ -4,6 +4,195 @@ export default async function handler(req, res) {
 
   const allItems = [
   {
+    "tag": "限定",
+    "title": "寿司トミカ 上寿司セット",
+    "desc": "サスペンション ※寿司下駄はトミカ用です。食品用には使用しないでください。。8,800円。",
+    "date": "2027.01",
+    "series": "タカラトミーモールオリジナル",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_mall_sushi_jyo_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810074168/"
+  },
+  {
+    "tag": "新品",
+    "title": "No.58 三菱 デリカD:5",
+    "desc": "サスペンション。594円。",
+    "date": "2026.12",
+    "series": "トミカシリーズ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_058_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810092162/"
+  },
+  {
+    "tag": "新品",
+    "title": "No.88 日産 フェアレディZ",
+    "desc": "サスペンション。594円。",
+    "date": "2026.12",
+    "series": "トミカシリーズ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_088_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810092179/"
+  },
+  {
+    "tag": "新品",
+    "title": "No.135 ホンダ スーパーカブ＆リヤカー屋台",
+    "desc": "屋台連結切り離し/屋台・調理台付け替え。1,100円。",
+    "date": "2026.12",
+    "series": "トミカシリーズ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_135_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810092001/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカでわたろう！ ロング大鉄橋セット(トミカ付き)",
+    "desc": "トミカタウンから人気の情景「大鉄橋」が新登場！その名も「ロング大鉄橋セット（トミカ付き）」！ 立体にも平面にも橋を架けら。3,630円。",
+    "date": "2026.12",
+    "series": "トミカワールド",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_world_longbridge_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810061311/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカでくぐろう！ ロングトンネルセット(トミカ付き)",
+    "desc": "トミカタウンから人気の情景「トンネル」が新登場！その名も「ロングトンネルセット（トミカ付き）」！ 開閉ギミック搭載だから。3,630円。",
+    "date": "2026.12",
+    "series": "トミカワールド",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_world_longtunnel_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810949428/"
+  },
+  {
+    "tag": "新品",
+    "title": "パーキングトレイ10",
+    "desc": "「大好きなトミカを楽しく大切に。」 大切なトミカを手軽にキレイに保管できるトレイが登場！ 1つで10台のトミカを駐車でき。990円。",
+    "date": "2026.12",
+    "series": "トミカワールド",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_world_parkingtray10_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810996675/"
+  },
+  {
+    "tag": "聯名",
+    "title": "寿司トミカ さんりおきゃらくたぁず",
+    "desc": "トミカが本格的な「寿司」になった「寿司トミカ」シリーズにサンリオキャラクターズが登場！。1,100円。",
+    "date": "2026.12",
+    "series": "ドリームトミカ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_dream_sushi_sanrio_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g8000000207686/"
+  },
+  {
+    "tag": "新品",
+    "title": "35 マツダ RX-8",
+    "desc": "左右ドア開閉。990円。",
+    "date": "2026.12",
+    "series": "トミカプレミアム",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tp_35_mazda_rx8_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810072058/"
+  },
+  {
+    "tag": "新品",
+    "title": "tomica custom works BL26 SPOON CIVIC FL5 Honda CIVIC TYPE R",
+    "desc": "・ホイール交換。2,640円。",
+    "date": "2026.12",
+    "series": "tomica custom works",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tcw_bl26_spoon_honda_civic_typer_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810068686/"
+  },
+  {
+    "tag": "新品",
+    "title": "tomica custom works WH26 SPOON CIVIC FL5 (Demo Car) Honda CIVIC TYPE R",
+    "desc": "・ホイール交換。2,640円。",
+    "date": "2026.12",
+    "series": "tomica custom works",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tcw_wh26_spoon_honda_civic_typer_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810068679/"
+  },
+  {
+    "tag": "新品",
+    "title": "tomica custom works GN26 NISSAN FAIRLADY Z",
+    "desc": "・ホイール交換。2,640円。",
+    "date": "2026.12",
+    "series": "tomica custom works",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tcw_gn26_nissan_flz_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810068655/"
+  },
+  {
+    "tag": "新品",
+    "title": "tomica custom works OR26 NISSAN FAIRLADY Z",
+    "desc": "・ホイール交換。2,640円。",
+    "date": "2026.12",
+    "series": "tomica custom works",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tcw_or26_nissan_flz_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810068662/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカプレミアムｕｎｌｉｍｉｔｅｄ 頭文字D シルエイティ （RPS13改）（インパクトブルー）",
+    "desc": "サスペンション/左右ドア開閉。1,430円。",
+    "date": "2026.12",
+    "series": "トミカプレミアムｕｎｌｉｍｉｔｅｄ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tpu_iniD_sileighty_rps13_impblue_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810991397/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカプレミアムｕｎｌｉｍｉｔｅｄ STEERING VIEW 頭文字D FC3S RX-7 （涼介 VS 拓海 仕様）",
+    "desc": "リトラクタブルライト展開。4,730円。",
+    "date": "2026.12",
+    "series": "トミカプレミアムｕｎｌｉｍｉｔｅｄ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tpu_sv_iniD_fc3s_rx7_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810994343/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカプレミアムｕｎｌｉｍｉｔｅｄ 爆走兄弟レッツ＆ゴー!! ミニ四駆 バスターソニック",
+    "desc": "トミカプレミアムｕｎｌｉｍｉｔｅｄに爆走兄弟レッツ＆ゴー!! ミニ四駆 バスターソニックが登場！。1,430円。",
+    "date": "2026.12",
+    "series": "トミカプレミアムｕｎｌｉｍｉｔｅｄ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tpu_letsgo_bustersonic_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810990697/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカプレミアムｕｎｌｉｍｉｔｅｄ 爆走兄弟レッツ＆ゴー!! ミニ四駆 ビートマグナム",
+    "desc": "トミカプレミアムｕｎｌｉｍｉｔｅｄに爆走兄弟レッツ＆ゴー!! ミニ四駆 ビートマグナムが登場！。1,430円。",
+    "date": "2026.12",
+    "series": "トミカプレミアムｕｎｌｉｍｉｔｅｄ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tpu_letsgo_beatmagnum_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810990680/"
+  },
+  {
+    "tag": "新品",
+    "title": "tomica GARAGE Smart PREMIUM BLACK Standard Edition",
+    "desc": "ガレージをリモコン操作でスマートに開閉できる商品に新色が登場。 付属のコントローラーで、従来の電動シャッターの開閉、室内。7,700円。",
+    "date": "2026.12",
+    "series": "ｔｏｍｉｃａ＋",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tplus_garage_spb_standard_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810073994/"
+  },
+  {
+    "tag": "新品",
+    "title": "tomica VIEW コンビニエンスストア セブン-イレブン",
+    "desc": "「リアルな日本の情景」をモチーフとした情景ジオラマ tomica VIEW から、「コンビニエンスストア セブン-イレブ。7,150円。",
+    "date": "2026.12",
+    "series": "ｔｏｍｉｃａ＋",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tplus_view_711_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810074625/"
+  },
+  {
+    "tag": "新品",
+    "title": "tomica VIEW 小型駐車場（自動販売機付）",
+    "desc": "リアルな日本の情景」をモチーフとした情景ジオラマ tomica VIEW から、「小型駐車場（自動販売機付）」が登場！ 。3,300円。",
+    "date": "2026.12",
+    "series": "ｔｏｍｉｃａ＋",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_tplus_view_parking_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810074632/"
+  },
+  {
+    "tag": "新品",
+    "title": "福宴トミカ",
+    "desc": "新年を祝う！「おせち」をテーマに、縁起の良い幸運をもたらすモチーフのデザインを施したトミカくじが登場！。770円。",
+    "date": "2026.12",
+    "series": "トミカその他",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_others_fukuen_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g8000000207685/"
+  },
+  {
     "tag": "新品",
     "title": "No.85 スバル フォレスター",
     "desc": "サスペンション。594円。",
@@ -222,7 +411,7 @@ export default async function handler(req, res) {
   {
     "tag": "新品",
     "title": "No.30 三菱 デリカミニ",
-    "desc": "サスペンション。594円。",
+    "desc": "サスペンション。",
     "date": "2026.10",
     "series": "トミカシリーズ",
     "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2610/pic_030_01.webp",
@@ -339,7 +528,7 @@ export default async function handler(req, res) {
   {
     "tag": "新品",
     "title": "15 トヨタ ハイエース",
-    "desc": "左右ドア開閉/後部ドア開閉。990円。",
+    "desc": "左右ドア開閉/後部ドア開閉。",
     "date": "2026.10",
     "series": "トミカプレミアム",
     "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2610/pic_tp_15_toyota_hiace_01.webp",
@@ -1535,5 +1724,5 @@ export default async function handler(req, res) {
 ];
 
   res.setHeader('Cache-Control', 's-maxage=86400');
-  return res.status(200).json({ items: allItems, updatedAt: 1790895428213 });
+  return res.status(200).json({ items: allItems, updatedAt: 1793572273512 });
 }
