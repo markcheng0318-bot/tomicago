@@ -32,57 +32,63 @@ export async function create(opts) {
   const rnd = seeded(tdef.seed || 7), disposables = [];
 
   // ───────── 中心線：把每一段的彎度累加成路線（每段 1 公尺），高度＝遊戲高度 ÷ 高度比例 ─────────
-  let closeErr = 0; const PX = new Float32Array(N + 1), PZ = new Float32Array(N + 1), PY = new Float32Array(N + 1);
+  let closeErr = 0; const QX = new Float32Array(N + 1), QZ = new Float32Array(N + 1), QY = new Float32Array(N + 1);   // 節點＝遊戲每一段的起點
   const i16 = b64 => { const bin = atob(b64), n = bin.length >> 1, out = new Int16Array(n), dv = new DataView(new ArrayBuffer(bin.length)); for (let i = 0; i < bin.length; i++) dv.setUint8(i, bin.charCodeAt(i)); for (let i = 0; i < n; i++) out[i] = dv.getInt16(i * 2, true); return out; };
   if (loop && baked && baked.route && baked.n === N) {
     // 賽道：直接用真實路線（跟真實建物同一個座標系，而且一定會接成一圈）
     const dx = i16(baked.route.dx), dz = i16(baked.route.dz); let x = baked.route.x0, z = baked.route.z0;
-    for (let i = 0; i < N; i++) { PX[i] = x; PZ[i] = z; PY[i] = T.segs[i].p1.world.y / hs; x += dx[i] / 1000; z += dz[i] / 1000; }
-    closeErr = Math.hypot(x - PX[0], z - PZ[0]);
-    const ex = x - PX[0], ez = z - PZ[0]; for (let i = 0; i < N; i++) { PX[i] -= ex * i / N; PZ[i] -= ez * i / N; }
-    PX[N] = PX[0]; PZ[N] = PZ[0]; PY[N] = PY[0];
+    for (let i = 0; i < N; i++) { QX[i] = x; QZ[i] = z; QY[i] = T.segs[i].p1.world.y / hs; x += dx[i] / 1000; z += dz[i] / 1000; }
+    closeErr = Math.hypot(x - QX[0], z - QZ[0]);
+    const ex = x - QX[0], ez = z - QZ[0]; for (let i = 0; i < N; i++) { QX[i] -= ex * i / N; QZ[i] -= ez * i / N; }
+    QX[N] = QX[0]; QZ[N] = QZ[0]; QY[N] = QY[0];
   } else {
     // 沒有真實路線資料（山道）：把每一段的彎度累加成路線
     let th = 0, x = 0, z = 0;
     for (let i = 0; i < N; i++) {
-      PX[i] = x; PZ[i] = z; PY[i] = T.segs[i].p1.world.y / hs;
+      QX[i] = x; QZ[i] = z; QY[i] = T.segs[i].p1.world.y / hs;
       const c = T.segs[i].curve * A_PHYS, mid = th + c / 2; x += Math.sin(mid); z -= Math.cos(mid); th += c;
     }
-    PX[N] = x; PZ[N] = z; PY[N] = T.segs[N - 1].p2.world.y / hs;
-    if (loop) { closeErr = Math.hypot(x - PX[0], z - PZ[0]); const ex = x - PX[0], ez = z - PZ[0]; for (let i = 0; i <= N; i++) { PX[i] -= ex * i / N; PZ[i] -= ez * i / N; } PY[N] = PY[0]; }
+    QX[N] = x; QZ[N] = z; QY[N] = T.segs[N - 1].p2.world.y / hs;
+    if (loop) { closeErr = Math.hypot(x - QX[0], z - QZ[0]); const ex = x - QX[0], ez = z - QZ[0]; for (let i = 0; i <= N; i++) { QX[i] -= ex * i / N; QZ[i] -= ez * i / N; } QY[N] = QY[0]; }
   }
-  // 高度：資料的高度是每 60 公尺一個點、再量化成 0.5 公尺，直接畫出來路面會變成一階一階的階梯。
-  // 沿路線做幾次移動平均（約 ±20 公尺的高斯平滑），把階梯變成滑順的坡；賽道是封閉的所以頭尾相接，山道則固定頭尾。
-  {
-    const W = 20, passes = 3, M = loop ? N : N + 1; let cur = Float64Array.from({ length: M }, (_, i) => PY[i]);
+  // ───────── 平滑的中心線：節點是「遊戲每一段」的起點，但急彎裡節點會擠在一起（間距 0.1～1 公尺不等），
+  // 直接拿來畫路面，邊緣會鋸齒、轉彎不順。所以把路線重新取樣成每 0.75 公尺一點、再平滑，路面和護牆都用這條平滑的線畫；
+  // 遊戲的第 u 段要對應到平滑線上的哪裡，另外用一張對照表（nodeK）換算，物理和畫面的位置仍然一一對應。
+  const cs = new Float64Array(N + 1); for (let i = 0; i < N; i++) cs[i + 1] = cs[i] + Math.hypot(QX[i + 1] - QX[i], QZ[i + 1] - QZ[i]);
+  const L = cs[N], DS0 = 0.75, M = Math.max(16, Math.round(L / DS0)), DS = L / M;
+  const PX = new Float32Array(M + 1), PZ = new Float32Array(M + 1), PY = new Float32Array(M + 1), nodeK = new Float64Array(N + 1);
+  { let i = 0; for (let k = 0; k <= M; k++) { const t = k * DS; while (i < N - 1 && cs[i + 1] < t) i++; const f = (t - cs[i]) / Math.max(1e-9, cs[i + 1] - cs[i]); PX[k] = QX[i] + (QX[i + 1] - QX[i]) * f; PZ[k] = QZ[i] + (QZ[i + 1] - QZ[i]) * f; PY[k] = QY[i] + (QY[i + 1] - QY[i]) * f; }
+    for (let i = 0; i <= N; i++) nodeK[i] = cs[i] / DS; }
+  const boxBlur = (arr, W, passes) => {   // 沿路線的移動平均；賽道頭尾相接、山道固定頭尾
+    const m = loop ? M : M + 1; let cur = Float64Array.from({ length: m }, (_, i) => arr[i]);
     for (let p = 0; p < passes; p++) {
-      const pre = new Float64Array(M * 3 + 1); for (let i = 0; i < M * 3; i++) { const k = loop ? i % M : clamp(i - M, 0, M - 1); pre[i + 1] = pre[i] + cur[loop ? k : clamp(i - M, 0, M - 1)]; }
-      const nxt = new Float64Array(M);
-      for (let i = 0; i < M; i++) { const c = i + M; nxt[i] = (pre[c + W + 1] - pre[c - W]) / (2 * W + 1); }
-      cur = nxt;
+      const pre = new Float64Array(m * 3 + 1); for (let i = 0; i < m * 3; i++) pre[i + 1] = pre[i] + cur[loop ? i % m : clamp(i - m, 0, m - 1)];
+      const nxt = new Float64Array(m); for (let i = 0; i < m; i++) { const c = i + m; nxt[i] = (pre[c + W + 1] - pre[c - W]) / (2 * W + 1); } cur = nxt;
     }
-    for (let i = 0; i < M; i++) PY[i] = cur[i]; if (loop) PY[N] = PY[0];
-  }
-  const FX = new Float32Array(N + 1), FZ = new Float32Array(N + 1);          // 每個節點的前進方向
-  for (let i = 0; i <= N; i++) {
-    const a = loop ? (i - 1 + N) % N : Math.max(0, i - 1), b = loop ? (i + 1) % N : Math.min(N, i + 1);
-    let dx = PX[loop && i === N ? 1 : b] - PX[loop && i === N ? N - 1 : a], dz = PZ[loop && i === N ? 1 : b] - PZ[loop && i === N ? N - 1 : a];
-    if (loop && i === N) { dx = PX[1] - PX[N - 1]; dz = PZ[1] - PZ[N - 1]; }
-    const l = Math.hypot(dx, dz) || 1; FX[i] = dx / l; FZ[i] = dz / l;
+    for (let i = 0; i < m; i++) arr[i] = cur[i]; if (loop) arr[M] = arr[0];
+  };
+  boxBlur(PX, 3, 2); boxBlur(PZ, 3, 2);                 // 約 ±2 公尺：去掉鋸齒，不改變彎道形狀
+  // 高度：資料的高度是每 60 公尺一個點、再量化成 0.5 公尺，直接畫會變一階一階的階梯 → 沿路線平滑成滑順的坡（約 ±20 公尺）
+  boxBlur(PY, Math.round(20 / DS), 3);
+  const FX = new Float32Array(M + 1), FZ = new Float32Array(M + 1);          // 平滑線上每個點的前進方向
+  for (let i = 0; i <= M; i++) {
+    const a = loop ? (i - 1 + M) % M : Math.max(0, i - 1), b = loop ? (i + 1) % M : Math.min(M, i + 1);
+    let dx = PX[b] - PX[a], dz = PZ[b] - PZ[a]; const l = Math.hypot(dx, dz) || 1; FX[i] = dx / l; FZ[i] = dz / l;
   }
   const wrapU = u => loop ? ((u % N) + N) % N : clamp(u, 0, N - 0.001);
-  function at(u, lateral = 0, out = {}) {            // 路線上 u 段的位置（lateral 為往右的公尺數）
-    u = wrapU(u); const i = Math.floor(u), f = u - i, j = i + 1;
+  function at(u, lateral = 0, out = {}) {            // 遊戲第 u 段在路線上的位置（lateral 為往右的公尺數）
+    u = wrapU(u); const iu = Math.floor(u), fu = u - iu, kf = nodeK[iu] + (nodeK[iu + 1] - nodeK[iu]) * fu;
+    const i = Math.min(M - 1, Math.floor(kf)), f = kf - i, j = i + 1;
     const fx = FX[i] + (FX[j] - FX[i]) * f, fz = FZ[i] + (FZ[j] - FZ[i]) * f, l = Math.hypot(fx, fz) || 1, tx = fx / l, tz = fz / l;
     out.x = PX[i] + (PX[j] - PX[i]) * f - tz * lateral; out.z = PZ[i] + (PZ[j] - PZ[i]) * f + tx * lateral; out.y = PY[i] + (PY[j] - PY[i]) * f;
-    out.tx = tx; out.tz = tz; out.slope = (PY[Math.min(N, i + 1)] - PY[Math.max(0, i - 1)]) / 2; return out;
+    out.tx = tx; out.tz = tz; out.slope = (PY[Math.min(M, i + 1)] - PY[Math.max(0, i - 1)]) / (2 * DS); return out;
   }
 
   // ───────── 地面高度：離路線最近點的高度（越遠越低）─────────
   let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, sumY = 0;
-  for (let i = 0; i <= N; i++) { minX = Math.min(minX, PX[i]); maxX = Math.max(maxX, PX[i]); minZ = Math.min(minZ, PZ[i]); maxZ = Math.max(maxZ, PZ[i]); sumY += PY[i]; }
-  const avgY = sumY / (N + 1), CELL = 40, grid = new Map();
-  for (let i = 0; i <= N; i += 3) { const k = Math.floor(PX[i] / CELL) + ',' + Math.floor(PZ[i] / CELL); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
+  for (let i = 0; i <= M; i++) { minX = Math.min(minX, PX[i]); maxX = Math.max(maxX, PX[i]); minZ = Math.min(minZ, PZ[i]); maxZ = Math.max(maxZ, PZ[i]); sumY += PY[i]; }
+  const avgY = sumY / (M + 1), CELL = 40, grid = new Map();
+  for (let i = 0; i <= M; i += 4) { const k = Math.floor(PX[i] / CELL) + ',' + Math.floor(PZ[i] / CELL); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
   function near(x, z) {
     let best = -1, bd = 1e12;
     for (let r = 1; r <= 6 && best < 0; r++) for (let cx = Math.floor(x / CELL) - r; cx <= Math.floor(x / CELL) + r; cx++) for (let cz = Math.floor(z / CELL) - r; cz <= Math.floor(z / CELL) + r; cz++) {
@@ -137,12 +143,12 @@ export async function create(opts) {
   const W2 = halfW;                                      // 路面半寬（公尺）
   function ribbon(offA, offB, dy, vScale, hDelta, dyB) {     // 沿路線的帶狀曲面；hDelta 不為 0 時做成垂直牆面
     const pos = [], uv = [], idx = [];
-    for (let i = 0; i <= N; i++) {
+    for (let i = 0; i <= M; i++) {
       const fx = FX[i], fz = FZ[i], rx = -fz, rz = fx;
       if (hDelta) pos.push(PX[i] + rx * offA, PY[i] + dy, PZ[i] + rz * offA, PX[i] + rx * offA, PY[i] + dy + hDelta, PZ[i] + rz * offA);
       else pos.push(PX[i] + rx * offA, PY[i] + dy, PZ[i] + rz * offA, PX[i] + rx * offB, PY[i] + (dyB === undefined ? dy : dyB), PZ[i] + rz * offB);
-      const v = i / vScale; uv.push(0, v, 1, v);
-      if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      const v = i * DS / vScale; uv.push(0, v, 1, v);
+      if (i < M) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   }
@@ -170,12 +176,13 @@ export async function create(opts) {
   // 起跑／終點線與門架
   const lineMats = {};
   T.segs.forEach((sg, i) => {
-    if (sg.line) { const m = lineMats[sg.line] || (lineMats[sg.line] = new THREE.MeshBasicMaterial({ color: new THREE.Color(sg.line) })); const b = new THREE.Mesh(new THREE.PlaneGeometry(W2 * 2, 1).rotateX(-Math.PI / 2), m); b.position.set(PX[i] + FX[i] * 0.5, PY[i] + 0.07, PZ[i] + FZ[i] * 0.5); b.rotation.y = Math.atan2(-FX[i], -FZ[i]) + Math.PI; b.renderOrder = 2; scene.add(b); }
+    const pq = at(i, 0, {}), pq2 = at(i + 0.5, 0, {});
+    if (sg.line) { const m = lineMats[sg.line] || (lineMats[sg.line] = new THREE.MeshBasicMaterial({ color: new THREE.Color(sg.line) })); const b = new THREE.Mesh(new THREE.PlaneGeometry(W2 * 2, 1).rotateX(-Math.PI / 2), m); b.position.set(pq2.x, pq2.y + 0.07, pq2.z); b.rotation.y = Math.atan2(-pq.tx, -pq.tz) + Math.PI; b.renderOrder = 2; scene.add(b); }
     if (sg.gantry) {
       const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x2b2f3a, roughness: 0.6 });
       [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.5), m); p.position.set(s * (W2 + 1.2), 3.5, 0); g.add(p); });
       const ban = new THREE.Mesh(new THREE.BoxGeometry(W2 * 2 + 2.4, 1.6, 0.4), new THREE.MeshStandardMaterial({ map: canvasTex(256, 32, (c, w, h) => { for (let x = 0; x < 32; x++) for (let y = 0; y < 4; y++) { c.fillStyle = (x + y) % 2 ? '#15171c' : '#f0f0f0'; c.fillRect(x * 8, y * 8, 8, 8); } }, [1, 1], renderer), roughness: 0.6 }));
-      ban.position.set(0, 6.4, 0); g.add(ban); g.position.set(PX[i], PY[i], PZ[i]); g.rotation.y = Math.atan2(-FX[i], -FZ[i]) + Math.PI; g.traverse(o => { o.castShadow = true; }); scene.add(g);
+      ban.position.set(0, 6.4, 0); g.add(ban); g.position.set(pq.x, pq.y, pq.z); g.rotation.y = Math.atan2(-pq.tx, -pq.tz) + Math.PI; g.traverse(o => { o.castShadow = true; o.userData.overhead = true; }); scene.add(g);
     }
   });
 
@@ -210,22 +217,42 @@ export async function create(opts) {
     const shape = new THREE.Shape(pts), depth = Math.max(2.5, b.h - b.mh);
     const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
     const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cz = -pts.reduce((a, p) => a + p.y, 0) / pts.length;
-    const mesh = new THREE.Mesh(geo, [roofMat, winMats[nBuild % winMats.length]]); mesh.position.y = groundY(cx, cz) + b.mh; mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); nBuild++;
+    const mesh = new THREE.Mesh(geo, [roofMat, winMats[nBuild % winMats.length]]); mesh.name = 'bldg'; mesh.position.y = groundY(cx, cz) + b.mh; mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); nBuild++;
   }
 
   // ───────── 路邊景物：遊戲裡每一段本來就有的樹、燈、看台…，換成立體的 ─────────
   const inst = {};   // type -> [{x,y,z,s,rot,c}]
+  // 景物不可以壓到路面：每個景物依照它的實際大小（樹冠、遊艇、看台…）檢查離路中心線（含其他段賽道）夠不夠遠，不夠就往外推，推不開就不放
+  const FOOT = { tree: { r: 2.3 }, pine: { r: 2.0 }, bush: { r: 1.8 }, palm: { r: 3.0 }, tire: { r: 0.8 }, flag: { r: 1.0 }, lamp: { r: 0.5 }, neon: { r: 1.9 }, yacht: { hx: 2.6, hz: 7.4, along: 'z' }, grandstand: { hx: 16.4, hz: 4.4, along: 'x' }, building: { hx: 7.2, hz: 7.2, along: 'z' } };
+  const clearR = (tdef.wall ? W2 * tdef.wall.off + 0.6 : W2 + 3.7) + 2.0;   // 路面＋路肩＋護欄／護牆 ＋ 餘裕
+  function footClear(type, x, z, tx, tz, sc) {
+    const f = FOOT[type] || { r: 2 }; let m = near(x, z).d;
+    if (f.r) { const r = f.r * sc; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; m = Math.min(m, near(x + Math.cos(a) * r, z + Math.sin(a) * r).d); } return m; }
+    const hl = Math.max(f.hx, f.hz) * sc, hw = Math.min(f.hx, f.hz) * sc, ux = tx, uz = tz, vx = -tz, vz = tx;   // 長邊一律順著路（u），短邊垂直路（v）
+    for (let a = -hl; a <= hl + 0.01; a += Math.max(2, hl / 4)) for (const b of [-hw, 0, hw]) m = Math.min(m, near(x + ux * a + vx * b, z + uz * a + vz * b).d);
+    return m;
+  }
+  let droppedScn = 0, movedScn = 0;
   T.segs.forEach((sg, i) => sg.sprites.forEach(sp => {
-    const side = Math.sign(sp.offset) || 1, lat = sp.offset * halfW, q = at(i + 0.5, lat, {});
     if (sp.type === 'building' && nBuild > 40) return;              // 已有真實建物就不再放示意用的方塊
-    (inst[sp.type] = inst[sp.type] || []).push({ x: q.x, y: groundY(q.x, q.z), z: q.z, s: 0.75 + sp.seed * 0.6, rot: sp.seed * 6.28, tx: q.tx, tz: q.tz, side });
+    const side = Math.sign(sp.offset) || 1, sc = 0.75 + sp.seed * 0.6;
+    let lat = sp.offset * halfW, q = at(i + 0.5, lat, {}), ok = false;
+    for (let k = 0; k <= 18 && !ok; k++) {
+      if (k) { lat += side * 1.2; q = at(i + 0.5, lat, q); }
+      ok = footClear(sp.type, q.x, q.z, q.tx, q.tz, sc) >= clearR; if (ok && k) movedScn++;
+    }
+    if (!ok) { droppedScn++; return; }
+    const aligned = FOOT[sp.type] && FOOT[sp.type].along;
+    (inst[sp.type] = inst[sp.type] || []).push({ x: q.x, y: groundY(q.x, q.z), z: q.z, s: sc, rot: aligned ? (aligned === 'x' ? Math.atan2(-q.tz, q.tx) : Math.atan2(q.tx, q.tz)) : sp.seed * 6.28, tx: q.tx, tz: q.tz, side });
   }));
+  Object.keys(inst).forEach(k => { inst[k].__t = k; });
+  const tagT = (arr, k) => { arr.__t = k; return arr; };
   const leafCol = new THREE.Color(tdef.leaf || '#3b9a45');
   function instMesh(geos, list, tint) {
     // geos: [{g, m, y}]；全部做成 InstancedMesh（一種零件一個）
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(), P3 = new THREE.Vector3();
     geos.forEach(({ g, m, y = 0, sc = [1, 1, 1] }) => {
-      const im = new THREE.InstancedMesh(g, m, list.length); im.castShadow = true; im.receiveShadow = true;
+      const im = new THREE.InstancedMesh(g, m, list.length); im.name = 'inst:' + (list.__t || '?'); im.castShadow = true; im.receiveShadow = true;
       list.forEach((o, k) => { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), o.rot); S3.set(o.s * sc[0], o.s * sc[1], o.s * sc[2]); P3.set(o.x, o.y + y * o.s, o.z); M4.compose(P3, Q, S3); im.setMatrixAt(k, M4); if (tint) im.setColorAt(k, tint(o, k)); });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im);
     });
@@ -243,8 +270,8 @@ export async function create(opts) {
   if (inst.lamp) instMesh([{ g: new THREE.CylinderGeometry(0.08, 0.12, 8, 6), m: mat(0x9aa4b0, 0.4), y: 4 }, { g: new THREE.SphereGeometry(0.35, 8, 6), m: new THREE.MeshStandardMaterial({ color: 0xfff1c0, emissive: 0xffe0a0, emissiveIntensity: 0.4 + nightK * 4 }), y: 8 }], inst.lamp, null);
   if (inst.neon) instMesh([{ g: new THREE.BoxGeometry(3.5, 5, 0.3), m: new THREE.MeshStandardMaterial({ color: 0x222633, emissive: 0xff2d95, emissiveIntensity: 0.3 + nightK * 2.6 }), y: 4 }], inst.neon, null);
   if (inst.yacht) instMesh([{ g: new THREE.BoxGeometry(5, 3, 14), m: mat(0xf4f6fa, 0.4), y: 1.5 }, { g: new THREE.BoxGeometry(3.4, 2, 6), m: mat(0xdde3ee, 0.4), y: 4 }], inst.yacht, null);
-  if (inst.grandstand) instMesh([{ g: new THREE.BoxGeometry(32, 7, 7), m: new THREE.MeshStandardMaterial({ map: canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#9aa1ad'; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { g.fillStyle = ['#e63946', '#f1faee', '#ffd166', '#118ab2', '#06d6a0'][Math.floor(rr() * 5)]; g.fillRect(rr() * w, rr() * h, 2, 2); } }, [3, 1], renderer), roughness: 0.8 }), y: 3.5 }, { g: new THREE.BoxGeometry(32.4, 0.4, 8), m: mat(0x4b5260), y: 7.2 }], inst.grandstand.map(o => ({ ...o, rot: Math.atan2(o.tx, o.tz) + (o.side > 0 ? Math.PI / 2 * 0 : 0) + Math.PI / 2 })), null);
-  if (inst.building) instMesh([{ g: new THREE.BoxGeometry(14, 1, 14), m: winMats[1], y: 0.5, sc: [1, 1, 1] }], inst.building.map((o, k) => ({ ...o, s: 1 + ((k * 7) % 5) * 0.2 })), null);
+  if (inst.grandstand) instMesh([{ g: new THREE.BoxGeometry(32, 7, 7), m: new THREE.MeshStandardMaterial({ map: canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#9aa1ad'; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { g.fillStyle = ['#e63946', '#f1faee', '#ffd166', '#118ab2', '#06d6a0'][Math.floor(rr() * 5)]; g.fillRect(rr() * w, rr() * h, 2, 2); } }, [3, 1], renderer), roughness: 0.8 }), y: 3.5 }, { g: new THREE.BoxGeometry(32.4, 0.4, 8), m: mat(0x4b5260), y: 7.2 }], tagT(inst.grandstand.slice(), 'grandstand'), null);
+  if (inst.building) instMesh([{ g: new THREE.BoxGeometry(14, 1, 14), m: winMats[1], y: 0.5, sc: [1, 1, 1] }], tagT(inst.building.slice(), 'building'), null);
   // 樹冠、針葉的顏色：用實例顏色隨機一點（上面建立時先給白色材質）
   scene.traverse(o => {
     if (o.isInstancedMesh && o.material && o.material.color && o.material.color.getHex() === 0xfdfdfd && !o.instanceColor) {
@@ -356,9 +383,20 @@ export async function create(opts) {
     if (rays) for (let i = 0; i < N; i += 3) for (const lat of [-W2 * 0.9, 0, W2 * 0.9]) { const q = at(i, lat, tp); rc_.set(new THREE.Vector3(q.x, q.y + 30, q.z), dir); const h = rc_.intersectObjects(targets, false)[0]; if (h && h.object.name === 'ground') { covered++; if (coveredAt.length < 8) coveredAt.push([i, +(h.point.y - q.y).toFixed(2)]); } }
     // 彎道半徑比路面半寬還小的地方（路面會在彎的內側折疊起來）
     let folds = 0, minR = 1e9;
-    const walk = (i0, dir) => { let d = 0, k = i0, c = 0; while (d < 4 && c < 400) { const k2 = (k + dir + N) % N; d += Math.hypot(PX[k2] - PX[k], PZ[k2] - PZ[k]); k = k2; c++; } return k; };
-    for (let i = 0; i < N; i += 2) { const A = walk(i, -1), C = walk(i, 1), ab = Math.hypot(PX[i] - PX[A], PZ[i] - PZ[A]), bc = Math.hypot(PX[C] - PX[i], PZ[C] - PZ[i]), ca = Math.hypot(PX[A] - PX[C], PZ[A] - PZ[C]), a2 = Math.abs((PX[i] - PX[A]) * (PZ[C] - PZ[A]) - (PZ[i] - PZ[A]) * (PX[C] - PX[A])); if (a2 > 1e-6) { const R = ab * bc * ca / (2 * a2); minR = Math.min(minR, R); if (R < W2 + 0.3) { folds++; (audit.foldAt = audit.foldAt || []).push([i, +R.toFixed(1), Math.round(PX[i]), Math.round(PZ[i])]); } } }
+    const walk = (i0, dir) => { let d = 0, k = i0, c = 0; while (d < 4 && c < 400) { const k2 = (k + dir + M) % M; d += Math.hypot(PX[k2] - PX[k], PZ[k2] - PZ[k]); k = k2; c++; } return k; };
+    for (let i = 0; i < M; i += 2) { const A = walk(i, -1), C = walk(i, 1), ab = Math.hypot(PX[i] - PX[A], PZ[i] - PZ[A]), bc = Math.hypot(PX[C] - PX[i], PZ[C] - PZ[i]), ca = Math.hypot(PX[A] - PX[C], PZ[A] - PZ[C]), a2 = Math.abs((PX[i] - PX[A]) * (PZ[C] - PZ[A]) - (PZ[i] - PZ[A]) * (PX[C] - PX[A])); if (a2 > 1e-6) { const R = ab * bc * ca / (2 * a2); minR = Math.min(minR, R); if (R < W2 + 0.3) { folds++; (audit.foldAt = audit.foldAt || []).push([i, +R.toFixed(1), Math.round(PX[i]), Math.round(PZ[i])]); } } }
     return { foldAt: audit.foldAt && audit.foldAt.slice(0, 8), folds, minRadius: +minR.toFixed(1), covered, coveredAt, worst, footprints: footprints.length, hits, hitSegs: [...hitSegs].slice(0, 12), minGapToCenter: +minGap.toFixed(1), roadHalf: W2, wallOff: +wallOff.toFixed(1) };
   }
-  return { frame, resize, dispose, audit, camera, scene, at, N, info: { closeErr: Math.round(closeErr), buildings: nBuild, hour, alt: alt / D2R, headOn }, renderer };
+  // 路面上方有沒有任何東西（建物、樹、看台…）：從路面橫向五個位置往上方高處往下射線，最先打到的如果不是路／緣石／路肩，就是壓到路上了（起跑門架除外）
+  function overRoad(step = 6) {
+    const rc_ = new THREE.Raycaster(), dir = new THREE.Vector3(0, -1, 0), targets = [];
+    scene.traverse(o => { if ((o.isMesh || o.isInstancedMesh) && o !== sky && !o.userData.overhead && o.name !== 'ground') targets.push(o); });
+    const bad = {}, at_ = []; let n = 0; const tp = {};
+    for (let i = 0; i < N; i += step) for (const lat of [-W2, -W2 * 0.5, 0, W2 * 0.5, W2]) {
+      const q = at(i, lat, tp); rc_.set(new THREE.Vector3(q.x, q.y + 60, q.z), dir); const h = rc_.intersectObjects(targets, false)[0]; n++;
+      if (h && h.object.name !== 'road' && h.object.name !== 'kerb' && h.object.name !== 'shoulder') { const k = h.object.name || h.object.type; bad[k] = (bad[k] || 0) + 1; if (at_.length < 10) at_.push([i, +lat.toFixed(1), k, +(h.point.y - q.y).toFixed(1)]); }
+    }
+    return { samples: n, over: bad, at: at_ };
+  }
+  return { frame, resize, dispose, audit, overRoad, camera, scene, at, N, dense: { PX, PZ, PY, M, DS, nodeK }, info: { scenery: { dropped: droppedScn, moved: movedScn }, closeErr: Math.round(closeErr), buildings: nBuild, hour, alt: alt / D2R, headOn }, renderer };
 }
