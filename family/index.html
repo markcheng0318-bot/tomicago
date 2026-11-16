@@ -191,6 +191,13 @@ tr.pending td { color: var(--muted) }
 .opt.vote[aria-pressed="true"] { background: var(--blue); border-color: var(--blue) }
 .opt.vote[aria-pressed="true"]::before { content: none }
 .opt.vote[aria-pressed="true"] > span::before { content: "✓ " }
+.modal-back { position: fixed; inset: 0; z-index: 100; background: rgba(22, 26, 32, .55); display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
+.modal { background: var(--surface); border-radius: 18px; padding: 26px 20px 20px; width: min(420px, 100%); display: grid; gap: 10px; text-align: center; box-shadow: 0 12px 40px rgba(0, 0, 0, .25) }
+.modal-icon { width: 68px; height: 68px; border-radius: 50%; background: var(--ok); color: var(--on-blue); font-size: 2.4rem; font-weight: 700; display: grid; place-items: center; margin: 0 auto 4px }
+.modal h2 { font-size: 1.5rem; color: var(--ok) }
+.modal p { font-size: 1.05rem }
+.modal .btn.big { margin-top: 8px }
 .places { display: grid; gap: 12px; padding: 14px; border: 2px dashed var(--blue); border-radius: var(--r); background: var(--surface) }
 .place-row { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
 .editor { border: 2px solid var(--blue); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; background: var(--blue-soft) }
@@ -255,7 +262,7 @@ const S = {
   families: [], events: [], items: [], responses: new Map(),
   view: "fill", eventId: null, familyId: null,
   draft: null, saving: false, busy: false, msg: null,
-  famForm: null, evForm: null, itForm: null, pollForm: null, adminEvent: null, fillEvent: null, adminPoll: null, fillPoll: null, voteDraft: null,
+  famForm: null, evForm: null, itForm: null, pollForm: null, adminEvent: null, fillEvent: null, adminPoll: null, fillPoll: null, voteDraft: null, done: null, fromAdmin: false,
   polls: [], votes: new Map(), bulk: "", confirm: null, adminMsg: null, exportUrl: null,
 };
 const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
@@ -382,8 +389,20 @@ function render() {
   const act = document.activeElement, focusId = act && act.id, selS = act?.selectionStart, selE = act?.selectionEnd;
   app.className = "wrap" + (S.view === "admin" ? " wide" : "");
   geoClose();
-  app.innerHTML = renderHeader() + renderBody();
+  app.innerHTML = renderHeader() + renderBody() + doneModal();
+  if (S.done) { document.getElementById("done-ok")?.focus(); return }
   if (focusId) { const n = document.getElementById(focusId); if (n) { n.focus(); try { if (selS != null) n.setSelectionRange(selS, selE) } catch {} } }
+}
+
+// 送出成功後跳出的確認視窗；按下去回到首頁（從後台代填的回到後台）
+function doneModal() {
+  if (!S.done) return "";
+  return `<div class="modal-back" role="dialog" aria-modal="true" aria-labelledby="done-title"><div class="modal">
+    <div class="modal-icon" aria-hidden="true">✓</div>
+    <h2 id="done-title">${esc(S.done.title)}</h2>
+    ${S.done.lines.map(l => `<p>${esc(l)}</p>`).join("")}
+    <button class="btn primary big" id="done-ok" data-act="done-ok">${S.fromAdmin ? "好，回到後台" : "好，回到首頁"}</button>
+  </div></div>`;
 }
 
 function renderHeader() {
@@ -855,7 +874,9 @@ async function saveVote() {
   store.set("rsvp.who", d.who.trim());
   try {
     const data = await api("savePollVote", { pollId: p.id, familyId: f.id, choices: d.choices, who: d.who }, ADMIN_KEY);
-    S.saving = false; apply(data); syncVoteDraft(true); flash("msg", "已送出投票，謝謝！");
+    S.saving = false; apply(data); syncVoteDraft(true);
+    const labels = p.options.filter(o => d.choices.includes(o.id)).map(o => o.label).join("、");
+    S.done = { title: "投票完成！", lines: [`${f.name}的投票已經送出。`, `你選了：${labels}`] }; render();
   } catch (e) { S.saving = false; flash("msg", errText(e), true) }
 }
 
@@ -964,6 +985,18 @@ async function adminCall(fn, ...args) {
 // ---------- actions ----------
 function flash(key, text, err) { S[key] = { text, err }; render(); if (!err) setTimeout(() => { if (S[key]?.text === text) { S[key] = null; render() } }, 8000) }
 
+// 確認視窗裡的摘要：每一餐幾個人、葷素各幾份
+function rsvpSummary(ev, d) {
+  const one = u => {
+    const kc = { meat: 0, veg: 0, share: 0 };
+    Object.values(u.kids).forEach(v => { if (v in kc) kc[v]++ });
+    const n = u.adultsMeat + u.adultsVeg + kc.meat + kc.veg + kc.share;
+    return n ? `${n} 人（葷 ${u.adultsMeat + kc.meat}、素 ${u.adultsVeg + kc.veg}${kc.share ? `、共食 ${kc.share}` : ""}）` : "不參加";
+  };
+  const meals = mealsOf(ev);
+  return meals.length ? meals.map(m => `${m.title}：${one(d.units[m.id])}`) : [`出席：${one(d.units._)}`];
+}
+const calLine = (c, email) => c === "added" ? `行事曆邀請已寄到 ${email}` : c === "nodate" ? "活動日期確定後，會把行事曆邀請寄到你的信箱。" : c === "failed" ? "加入行事曆沒有成功，請告訴管理員。" : "";
 const calMsg = (c, email) => c === "added" ? `已送出，謝謝！行事曆邀請已寄到 ${email}` : c === "nodate" ? "已送出，謝謝！活動日期確定後，會把行事曆邀請寄到你的信箱。" : c === "failed" ? "已送出，但加入行事曆沒有成功，請告訴管理員。" : "已送出，謝謝！";
 async function saveResponse() {
   const ev = curEvent(), f = curFamily(), d = S.draft;
@@ -973,7 +1006,8 @@ async function saveResponse() {
   if (!S.isOwner) store.set("rsvp.email", d.email.trim());
   try {
     const data = await api("saveResponse", { eventId: ev.id, familyId: f.id, units: d.units, note: d.note, who: d.who, email: d.email.trim() }, ADMIN_KEY);
-    S.saving = false; d.dirty = false; apply(data); syncDraft(true); flash("msg", calMsg(data.calendar, d.email.trim()), data.calendar === "failed");
+    S.saving = false; d.dirty = false; apply(data); syncDraft(true);
+    S.done = { title: "填寫完成！", lines: [`${f.name}的回覆已經送出。`, ...rsvpSummary(ev, d), calLine(data.calendar, d.email.trim())].filter(Boolean) }; render();
   } catch (e) { S.saving = false; flash("msg", errText(e), true) }
 }
 
@@ -1026,14 +1060,20 @@ async function act(a, ds) {
     case "refresh": return refresh();
     case "view": S.view = ds.v; S.confirm = null; store.set("rsvp.view", ds.v); break;
     case "pick-event": S.fillEvent = S.eventId = ds.id; store.set("rsvp.event", ds.id); S.msg = null; syncDraft(true); render(); window.scrollTo(0, 0); return;
-    case "back-list": S.fillEvent = null; S.fillPoll = null; S.msg = null; render(); window.scrollTo(0, 0); return;
+    case "done-ok": {
+      const toAdmin = S.fromAdmin;
+      S.done = null; S.msg = null; S.fromAdmin = false; S.fillEvent = null; S.fillPoll = null;
+      if (toAdmin) S.view = "admin";
+      render(); window.scrollTo(0, 0); return;
+    }
+    case "back-list": S.fromAdmin = false; S.fillEvent = null; S.fillPoll = null; S.msg = null; render(); window.scrollTo(0, 0); return;
     case "pick-poll": S.fillPoll = ds.id; S.fillEvent = null; S.msg = null; syncVoteDraft(true); render(); window.scrollTo(0, 0); return;
     case "vote-pick": { const p = S.polls.find(x => x.id === S.fillPoll), d = S.voteDraft; if (!p || !d) break;
       d.choices = p.multi ? (d.choices.includes(ds.id) ? d.choices.filter(c => c !== ds.id) : [...d.choices, ds.id]) : [ds.id];
       d.dirty = true; S.msg = null; break }
     case "vote-save": return saveVote();
     case "open-poll": S.adminPoll = ds.id; S.adminEvent = null; S.pollForm = null; S.confirm = null; S.adminMsg = null; render(); window.scrollTo(0, 0); return;
-    case "admin-vote": S.view = "fill"; S.fillPoll = S.adminPoll; S.fillEvent = null; S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; syncVoteDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
+    case "admin-vote": S.fromAdmin = true; S.view = "fill"; S.fillPoll = S.adminPoll; S.fillEvent = null; S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; syncVoteDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
     case "poll-new": S.pollForm = { id: null, title: "", kind: "date", multi: "true", deadline: "", desc: "", options: [blankOpt(), blankOpt()] }; break;
     case "poll-edit": S.pollForm = pollToForm(S.polls.find(x => x.id === ds.id)); break;
     case "poll-cancel": S.pollForm = null; break;
@@ -1060,7 +1100,7 @@ async function act(a, ds) {
     case "all-absent": { const f = curFamily(); Object.values(S.draft.units).forEach(u => unitAbsent(f, u)); S.draft.dirty = true; S.msg = null; break }
     case "revert": syncDraft(true); break;
     case "save": return saveResponse();
-    case "admin-edit": S.view = "fill"; S.fillEvent = S.eventId; S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; syncDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
+    case "admin-edit": S.fromAdmin = true; S.view = "fill"; S.fillEvent = S.eventId; S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; syncDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
     case "copy-url": { const ok = await copyText(PUBLIC_URL, document.getElementById("pub-url")); if (!ok) document.getElementById("pub-url")?.select(); return }
     case "copy-addr": case "copy-it-addr": {
       const src = a === "copy-addr" ? S.events.find(e => e.id === ds.id) : S.items.find(i => i.id === ds.id);
@@ -1231,7 +1271,7 @@ async function geoPick(i) {
 }
 document.addEventListener("input", e => { if (S.isOwner && e.target.dataset?.geo) geoInput(e.target) });
 document.addEventListener("focusout", e => { if (e.target.dataset?.geo) setTimeout(() => { if (geoFor?.input === e.target) geoClose() }, 200) });
-document.addEventListener("keydown", e => { if (e.key === "Escape") geoClose() });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { geoClose(); if (S.done) act("done-ok", {}) } });
 window.addEventListener("resize", geoClose);
 
 document.addEventListener("change", onField);
