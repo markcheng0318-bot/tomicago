@@ -4,6 +4,69 @@ export default async function handler(req, res) {
 
   const allItems = [
   {
+    "tag": "新品",
+    "title": "No.31 三菱 デリカミニ 災害用高度先行車",
+    "desc": "サスペンション。594円。",
+    "date": "2027.01",
+    "series": "トミカシリーズ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_031_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810092247/"
+  },
+  {
+    "tag": "新品",
+    "title": "No.112 日産 キックス",
+    "desc": "サスペンション。594円。",
+    "date": "2027.01",
+    "series": "トミカシリーズ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_112_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810224013/"
+  },
+  {
+    "tag": "聯名",
+    "title": "トミカ ジョブレイバー TJBEX フードブレイバー スシロー アドトラック",
+    "desc": "「特装合体ロボ ジョブレイバー」から新しいトラックのジョブレイバー『フードブレイバー スシロー アドトラック』が登場！。3,520円。",
+    "date": "2027.01",
+    "series": "ジョブレイバー",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_jr_sushiro_adtruck_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810995517/"
+  },
+  {
+    "tag": "聯名",
+    "title": "ドリームトミカ サンエックスユニバース コレクション",
+    "desc": "サスペンション。880円。",
+    "date": "2027.01",
+    "series": "ドリームトミカ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_dream_sanxuni_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g8000000999999/"
+  },
+  {
+    "tag": "新品",
+    "title": "25 スバル インプレッサ WRX STI",
+    "desc": "サスペンション、左右ドア開閉。990円。",
+    "date": "2027.01",
+    "series": "トミカプレミアム",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_tp_25_subaru_impreza_wrxsti_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810948490/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカプレミアムＲａｃｉｎｇ Deloitte TOM'S GR Supra",
+    "desc": "左右ドア開閉。1,980円。",
+    "date": "2027.01",
+    "series": "トミカプレミアムＲａｃｉｎｇ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_tpr_deloitte_toms_gr_supra_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810073635/"
+  },
+  {
+    "tag": "新品",
+    "title": "トミカＲＥＢＯＲＮ 三菱 コルト ギャランGTO",
+    "desc": "サスペンション、左右ドア開閉。880円。",
+    "date": "2027.01",
+    "series": "トミカＲＥＢＯＲＮ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2701/pic_reborn_mitsubishi_colt_galant_gto_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810956587/"
+  },
+  {
     "tag": "限定",
     "title": "寿司トミカ 上寿司セット",
     "desc": "サスペンション ※寿司下駄はトミカ用です。食品用には使用しないでください。。8,800円。",
@@ -193,6 +256,24 @@ export default async function handler(req, res) {
     "buyUrl": "https://takaratomymall.jp/shop/g/g8000000207685/"
   },
   {
+    "tag": "限定",
+    "title": "トミカショップオリジナル トミカタウン散水車",
+    "desc": "マンホール開閉/タンク開閉/散水展開/サスペンション。880円。",
+    "date": "2026.12",
+    "series": "販売店オリジナルトミカ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_so_tomicashop_01.webp",
+    "buyUrl": null
+  },
+  {
+    "tag": "限定",
+    "title": "トミカプレミアムｕｎｌｉｍｉｔｅｄ 新世紀GPX サイバーフォーミュラ 2 MODELS Collection",
+    "desc": "トミカプレミアムｕｎｌｉｍｉｔｅｄより『新世紀GPXサイバーフォーミュラ』の「アスラーダG.S.X （風見 ハヤト）」と。2,420円。",
+    "date": "2026.12",
+    "series": "タカラトミーモールオリジナル",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2612/pic_ttm_tpu_gpx_cuberformula_2mc_01.webp",
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810059103/"
+  },
+  {
     "tag": "新品",
     "title": "No.85 スバル フォレスター",
     "desc": "サスペンション。594円。",
@@ -217,7 +298,7 @@ export default async function handler(req, res) {
     "date": "2026.11",
     "series": "クロスレスキュー",
     "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2611/pic_cr_dragontiger_tomica_01.webp",
-    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810062479/"
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810062486/"
   },
   {
     "tag": "新品",
@@ -226,7 +307,7 @@ export default async function handler(req, res) {
     "date": "2026.11",
     "series": "クロスレスキュー",
     "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2611/pic_cr_tiger_tomica_01.webp",
-    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810062387/"
+    "buyUrl": "https://takaratomymall.jp/shop/g/g4904810062479/"
   },
   {
     "tag": "新品",
@@ -312,7 +393,7 @@ export default async function handler(req, res) {
   {
     "tag": "新品",
     "title": "カーズ トミカ 洗車場",
-    "desc": "カーズ トミカと遊べる洗車場が登場！。2,640円。",
+    "desc": "カーズ トミカと遊べる洗車場が登場！。",
     "date": "2026.11",
     "series": "カーズ トミカ",
     "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2611/pic_cars_carwash_01.webp",
@@ -321,7 +402,7 @@ export default async function handler(req, res) {
   {
     "tag": "新品",
     "title": "29 ホンダ S660",
-    "desc": "サスペンション/左右ドア開閉。990円。",
+    "desc": "サスペンション/左右ドア開閉。",
     "date": "2026.11",
     "series": "トミカプレミアム",
     "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2611/pic_tp_29_honda_s660_01.webp",
@@ -392,6 +473,15 @@ export default async function handler(req, res) {
   },
   {
     "tag": "限定",
+    "title": "miffy style オリジナル ドリームトミカ ミッフィー（レッド）",
+    "desc": "miffy styleオリジナル商品として、ドリームトミカ ミッフィー(レッド)が登場！。880円。",
+    "date": "2026.11",
+    "series": "販売店オリジナルトミカ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2611/pic_so_miffy_01.webp",
+    "buyUrl": null
+  },
+  {
+    "tag": "限定",
     "title": "エディオンオリジナル 日産 シルビア（S15）",
     "desc": "サスペンション ※本商品はエディオンのおもちゃ取り扱い店、および、エディオンECサイトのみで販売するオリジナル商品で、一。880円。",
     "date": "2026.11",
@@ -402,10 +492,19 @@ export default async function handler(req, res) {
   {
     "tag": "限定",
     "title": "ジョーシンオリジナル トヨタ プリウスPHV GR SPORT",
-    "desc": "サスペンション 取り扱い…Joshinキッズランド各店（一部取扱いの無い店舗がございます。） ジョーシン公式家電通販サイ。880円。",
+    "desc": "「トヨタ プリウスPHV GR SPORT」がジョーシン オリジナルとして登場！。880円。",
     "date": "2026.11",
     "series": "販売店オリジナルトミカ",
     "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2611/pic_so_joshin_01.webp",
+    "buyUrl": null
+  },
+  {
+    "tag": "限定",
+    "title": "AEON NO.89 マツダ3 メキシコ警察パトロールカーデザイン仕様",
+    "desc": "今月はNO.89 マツダ３ メキシコ警察パトロールカーデザイン仕様が登場！。880円。",
+    "date": "2026.11",
+    "series": "販売店オリジナルトミカ",
+    "image": "https://www.takaratomy.co.jp/products/tomica/new/images/2611/pic_so_aeon_01.webp",
     "buyUrl": null
   },
   {
@@ -1724,5 +1823,5 @@ export default async function handler(req, res) {
 ];
 
   res.setHeader('Cache-Control', 's-maxage=86400');
-  return res.status(200).json({ items: allItems, updatedAt: 1793572273512 });
+  return res.status(200).json({ items: allItems, updatedAt: 1796224879507 });
 }
