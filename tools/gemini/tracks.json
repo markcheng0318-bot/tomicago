@@ -1,0 +1,584 @@
+{
+ "tracks": [
+  {
+   "id": "melbourne",
+   "name": "墨爾本阿爾伯特公園賽道",
+   "city": "墨爾本",
+   "country": "澳洲",
+   "kind": "circuit",
+   "night": false,
+   "skyline": "melbourne",
+   "scenery": [
+    "tree",
+    "tree",
+    "bush",
+    "tire",
+    "flag",
+    "palm"
+   ]
+  },
+  {
+   "id": "suzuka",
+   "name": "鈴鹿賽道",
+   "city": "鈴鹿",
+   "country": "日本",
+   "kind": "circuit",
+   "night": false,
+   "skyline": "suzuka",
+   "scenery": [
+    "pine",
+    "tree",
+    "tree",
+    "tire",
+    "flag",
+    "pine"
+   ]
+  },
+  {
+   "id": "shanghai",
+   "name": "上海國際賽車場",
+   "city": "上海",
+   "country": "中國",
+   "kind": "circuit",
+   "night": false,
+   "skyline": "shanghai",
+   "scenery": [
+    "tree",
+    "bush",
+    "tire",
+    "flag",
+    "grandstand",
+    "tree"
+   ]
+  },
+  {
+   "id": "monaco",
+   "name": "摩納哥蒙地卡羅街道賽",
+   "city": "蒙地卡羅",
+   "country": "摩納哥",
+   "kind": "street",
+   "night": false,
+   "skyline": "monaco",
+   "scenery": [
+    "building",
+    "building",
+    "palm",
+    "yacht",
+    "building",
+    "lamp"
+   ]
+  },
+  {
+   "id": "silverstone",
+   "name": "銀石賽道",
+   "city": "銀石",
+   "country": "英國",
+   "kind": "circuit",
+   "night": false,
+   "skyline": "silverstone",
+   "scenery": [
+    "tree",
+    "bush",
+    "tire",
+    "flag",
+    "tree",
+    "bush"
+   ]
+  },
+  {
+   "id": "singapore",
+   "name": "新加坡濱海灣夜間街道賽",
+   "city": "新加坡",
+   "country": "新加坡",
+   "kind": "street",
+   "night": true,
+   "skyline": "singapore",
+   "scenery": [
+    "building",
+    "building",
+    "lamp",
+    "neon",
+    "palm",
+    "building"
+   ]
+  },
+  {
+   "id": "interlagos",
+   "name": "英特拉格斯賽道",
+   "city": "聖保羅",
+   "country": "巴西",
+   "kind": "circuit",
+   "night": false,
+   "skyline": "interlagos",
+   "scenery": [
+    "palm",
+    "tree",
+    "bush",
+    "tire",
+    "flag",
+    "palm"
+   ]
+  },
+  {
+   "id": "spa",
+   "name": "斯帕-弗朗科爾尚賽道",
+   "city": "斯帕",
+   "country": "比利時",
+   "kind": "circuit",
+   "night": false,
+   "skyline": "spa",
+   "scenery": [
+    "pine",
+    "pine",
+    "tree",
+    "pine",
+    "tire",
+    "flag"
+   ]
+  },
+  {
+   "id": "monza",
+   "name": "蒙札賽道",
+   "city": "蒙札",
+   "country": "義大利",
+   "kind": "circuit",
+   "night": false,
+   "skyline": "monza",
+   "scenery": [
+    "tree",
+    "tree",
+    "tree",
+    "tire",
+    "flag",
+    "bush"
+   ]
+  },
+  {
+   "id": "vegas",
+   "name": "拉斯維加斯大道街道賽",
+   "city": "拉斯維加斯",
+   "country": "美國",
+   "kind": "street",
+   "night": true,
+   "skyline": "vegas",
+   "scenery": [
+    "neon",
+    "building",
+    "neon",
+    "lamp",
+    "palm",
+    "neon"
+   ]
+  }
+ ],
+ "touge": [
+  {
+   "id": "jp-akina",
+   "name": "秋名山（榛名山）",
+   "sub": "動畫《頭文字D》秋名山的原型山道",
+   "desc": "群馬縣榛名山的連續下坡彎道，走山族的聖地。路窄、彎多、護欄貼著車身，下坡路段要靠過彎線路取勝。",
+   "country": "jp",
+   "region": "asia",
+   "scenery": [
+    "maple",
+    "maple",
+    "pine",
+    "rock",
+    "maple",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "mountain",
+   "rival": {
+    "name": "豆腐店的 86 車手",
+    "car": "ae86"
+   }
+  },
+  {
+   "id": "tw-yangjin",
+   "name": "陽金公路（陽明山－金山）",
+   "sub": "台北人的週末山路",
+   "desc": "從陽明山一路下切到金山的台2甲線，雲霧多、彎道連續，是台灣最有名的飆山路線之一。",
+   "country": "tw",
+   "region": "asia",
+   "scenery": [
+    "palm",
+    "tree",
+    "bush",
+    "rock",
+    "tree"
+   ],
+   "night": false,
+   "skyline": "tmist",
+   "rival": {
+    "name": "陽明山的夜跑車手",
+    "car": "civic"
+   }
+  },
+  {
+   "id": "jp-iroha",
+   "name": "伊呂波坂（日光）",
+   "sub": "48 個髮夾彎的日光名坂",
+   "desc": "栃木縣日光通往中禪寺湖的名坂，這裡跑的是下坡的第二伊呂波坂，髮夾彎一個接一個，最考驗煞車與過彎。",
+   "country": "jp",
+   "region": "asia",
+   "scenery": [
+    "maple",
+    "maple",
+    "pine",
+    "rock",
+    "maple",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "mountain",
+   "rival": {
+    "name": "日光的下坡專家",
+    "car": "silvia"
+   }
+  },
+  {
+   "id": "kr-hangye",
+   "name": "寒溪嶺（雪嶽路）",
+   "sub": "韓國東海岸的名山公路",
+   "desc": "連接江原道內陸與東海岸雪嶽山的 44 號公路，海拔 1,000 公尺以上的高山路段，從山頂一路下到山腳。",
+   "country": "kr",
+   "region": "asia",
+   "scenery": [
+    "pine",
+    "maple",
+    "tree",
+    "rock"
+   ],
+   "night": false,
+   "skyline": "mountain",
+   "rival": {
+    "name": "雪嶽山的老司機",
+    "car": "bluebird"
+   }
+  },
+  {
+   "id": "jp-hakone",
+   "name": "箱根 Turnpike",
+   "sub": "深夜飆山族的聖地",
+   "desc": "神奈川縣箱根的收費山道，高速彎多、落差大，從大觀山一路下到小田原。",
+   "country": "jp",
+   "region": "asia",
+   "scenery": [
+    "pine",
+    "pine",
+    "tree",
+    "rock",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "mountain",
+   "rival": {
+    "name": "箱根的夜之王",
+    "car": "gtr"
+   }
+  },
+  {
+   "id": "tw-beiyi",
+   "name": "北宜公路（台9線）",
+   "sub": "連接台北與宜蘭的老山路",
+   "desc": "翻越雪山山脈北端的台9線，彎道密集又常起霧，是老一輩台灣車友心中的經典山路。",
+   "country": "tw",
+   "region": "asia",
+   "scenery": [
+    "palm",
+    "tree",
+    "bush",
+    "rock",
+    "tree"
+   ],
+   "night": false,
+   "skyline": "tmist",
+   "rival": {
+    "name": "北宜公路的傳說",
+    "car": "integra"
+   }
+  },
+  {
+   "id": "cn-tianmen",
+   "name": "天門山通天大道（張家界）",
+   "sub": "99 彎通往天門洞的盤山公路",
+   "desc": "湖南張家界天門山的盤山公路，99 個彎直上雲霄，是全世界最知名的盤山公路之一。",
+   "country": "cn",
+   "region": "asia",
+   "scenery": [
+    "pine",
+    "rock",
+    "tree",
+    "rock",
+    "bush"
+   ],
+   "night": false,
+   "skyline": "karst",
+   "rival": {
+    "name": "天門山的挑戰者",
+    "car": "lancer"
+   }
+  },
+  {
+   "id": "tw-wuling",
+   "name": "武嶺（台14甲線）",
+   "sub": "台灣公路最高點的登頂路線",
+   "desc": "從霧社一路爬升到海拔 3,275 公尺的武嶺，是台灣公路的最高點，上坡彎道連連。",
+   "country": "tw",
+   "region": "asia",
+   "scenery": [
+    "palm",
+    "tree",
+    "bush",
+    "rock",
+    "tree"
+   ],
+   "night": false,
+   "skyline": "tmist",
+   "rival": {
+    "name": "武嶺的登頂者",
+    "car": "rx7"
+   }
+  },
+  {
+   "id": "fr-turini",
+   "name": "都靈山口（Col de Turini）",
+   "sub": "蒙地卡羅拉力賽的傳奇賽段",
+   "desc": "法國南部阿爾卑斯山區，蒙地卡羅拉力賽最著名的夜間賽段，連續的髮夾彎與陡峭路肩。",
+   "country": "fr",
+   "region": "europe",
+   "scenery": [
+    "pine",
+    "rock",
+    "tree",
+    "rock",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "alps",
+   "rival": {
+    "name": "拉力賽的副手",
+    "car": "lancer"
+   }
+  },
+  {
+   "id": "at-glockner",
+   "name": "大格洛克納高山公路",
+   "sub": "奧地利最美的高山公路",
+   "desc": "奧地利最高峰大格洛克納山下的高山公路，一路爬升到海拔 2,500 公尺，風景與彎道都是頂級。",
+   "country": "at",
+   "region": "europe",
+   "scenery": [
+    "pine",
+    "rock",
+    "tree",
+    "rock",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "alps",
+   "rival": {
+    "name": "高山公路的巡航者",
+    "car": "familia"
+   }
+  },
+  {
+   "id": "it-stelvio",
+   "name": "斯泰爾維奧山口（Stelvio Pass）",
+   "sub": "48 個髮夾彎的義大利名山",
+   "desc": "義大利北部海拔 2,757 公尺的斯泰爾維奧山口，是歐洲最著名、最多髮夾彎的山路之一。",
+   "country": "it",
+   "region": "europe",
+   "scenery": [
+    "pine",
+    "rock",
+    "tree",
+    "rock",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "alps",
+   "rival": {
+    "name": "義大利的山神",
+    "car": "rx7"
+   }
+  },
+  {
+   "id": "ch-furka",
+   "name": "富爾卡山口（Furka Pass）",
+   "sub": "瑞士高山的經典山口",
+   "desc": "連接瑞士烏里州與瓦萊州的高山山口，海拔 2,429 公尺，是無數電影與汽車廣告取景的名路。",
+   "country": "ch",
+   "region": "europe",
+   "scenery": [
+    "pine",
+    "rock",
+    "tree",
+    "rock",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "alps",
+   "rival": {
+    "name": "瑞士的高山騎士",
+    "car": "celica"
+   }
+  },
+  {
+   "id": "no-troll",
+   "name": "托爾斯提根（Trollstigen）",
+   "sub": "挪威巨魔之路",
+   "desc": "挪威西部陡峭山壁上的 11 個髮夾彎，旁邊就是瀑布與峽灣，是世界知名的觀光山路。",
+   "country": "no",
+   "region": "europe",
+   "scenery": [
+    "pine",
+    "rock",
+    "pine",
+    "bush"
+   ],
+   "night": false,
+   "skyline": "fjord",
+   "rival": {
+    "name": "巨魔之路的守護者",
+    "car": "chaser"
+   }
+  },
+  {
+   "id": "ro-transfag",
+   "name": "特蘭斯法加拉桑公路",
+   "sub": "被譽為世界最美的公路",
+   "desc": "橫越羅馬尼亞喀爾巴阡山脈的高山公路，長長的連續彎道與髮夾彎，曾被《Top Gear》讚譽為世界最棒的公路。",
+   "country": "ro",
+   "region": "europe",
+   "scenery": [
+    "pine",
+    "rock",
+    "tree",
+    "rock",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "alps",
+   "rival": {
+    "name": "喀爾巴阡的狂徒",
+    "car": "gtr"
+   }
+  },
+  {
+   "id": "us-dragon",
+   "name": "龍尾（Tail of the Dragon）",
+   "sub": "11 英里 318 個彎",
+   "desc": "美國田納西與北卡羅來納交界的 US-129 公路，11 英里內有 318 個彎，是美國最有名的飆山公路。",
+   "country": "us",
+   "region": "america",
+   "scenery": [
+    "pine",
+    "tree",
+    "rock",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "mountain",
+   "rival": {
+    "name": "龍尾的老獵人",
+    "car": "civic"
+   }
+  },
+  {
+   "id": "us-angeles",
+   "name": "天使峰公路（Angeles Crest）",
+   "sub": "洛杉磯車友的週末山路",
+   "desc": "加州洛杉磯北方聖蓋博山脈的 CA-2 公路，彎道流暢、視野開闊，是南加州車友的聖地。",
+   "country": "us",
+   "region": "america",
+   "scenery": [
+    "rock",
+    "rock",
+    "bush",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "mesa",
+   "rival": {
+    "name": "加州的週末戰士",
+    "car": "integra"
+   }
+  },
+  {
+   "id": "br-rastro",
+   "name": "里約拉斯特羅山路（Serra do Rio do Rastro）",
+   "sub": "巴西南部的蛇形山路",
+   "desc": "巴西聖卡塔琳娜州的蛇形山路，一路從高原俯衝而下，是南美洲最有名的山路之一。",
+   "country": "br",
+   "region": "america",
+   "scenery": [
+    "palm",
+    "tree",
+    "rock",
+    "bush"
+   ],
+   "night": false,
+   "skyline": "mountain",
+   "rival": {
+    "name": "巴西的山路舞者",
+    "car": "galant"
+   }
+  },
+  {
+   "id": "us-pikes",
+   "name": "派克峰公路（Pikes Peak）",
+   "sub": "美國天空之路的登頂賽道",
+   "desc": "科羅拉多州派克峰的登頂公路，海拔 4,300 公尺，每年舉辦知名的登山賽。",
+   "country": "us",
+   "region": "america",
+   "scenery": [
+    "rock",
+    "rock",
+    "bush",
+    "pine"
+   ],
+   "night": false,
+   "skyline": "mesa",
+   "rival": {
+    "name": "派克峰的爬坡王",
+    "car": "lancer"
+   }
+  },
+  {
+   "id": "cl-caracoles",
+   "name": "安地斯蝸牛路（Los Caracoles）",
+   "sub": "智利與阿根廷之間的盤山路",
+   "desc": "智利聖地牙哥通往阿根廷的跨安地斯山公路，蝸牛般盤旋的連續髮夾彎，一路爬上海拔三千多公尺。",
+   "country": "cl",
+   "region": "america",
+   "scenery": [
+    "rock",
+    "rock",
+    "bush"
+   ],
+   "night": false,
+   "skyline": "alps",
+   "rival": {
+    "name": "安地斯的蝸牛",
+    "car": "celica"
+   }
+  }
+ ],
+ "countries": {
+  "jp": "日本",
+  "tw": "台灣",
+  "kr": "韓國",
+  "cn": "中國",
+  "fr": "法國",
+  "at": "奧地利",
+  "it": "義大利",
+  "ch": "瑞士",
+  "no": "挪威",
+  "ro": "羅馬尼亞",
+  "us": "美國",
+  "br": "巴西",
+  "cl": "智利"
+ }
+}

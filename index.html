@@ -1378,6 +1378,13 @@
   .rc-env-sub { font-size: 12px; font-weight: 700; margin: -4px 0 8px; opacity: 0.85; }
   .rc-track-sub { font-size: 11px; margin-top: 4px; font-weight: 700; opacity: 0.85; line-height: 1.4; }
   .rc-tracks, .rc-cars { position: relative; }
+  .rc-track { position: relative; }
+  .rc-map-th { position: absolute; top: 8px; right: 8px; width: 54px; height: 54px; object-fit: cover; border-radius: 10px; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 2px 8px rgba(0,0,0,0.3); background: #e9e2cf; }
+  .rc-road-map { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 2px 8px rgba(0,0,0,0.3); flex: 0 0 auto; cursor: zoom-in; background: #e9e2cf; }
+  .rc-map-big { display: block; width: 100%; height: auto; border-radius: 14px; margin-top: 10px; cursor: zoom-in; box-shadow: 0 4px 14px rgba(0,0,0,0.3); background: #e9e2cf; }
+  #rc-map-lb { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.86); display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 16px; cursor: zoom-out; }
+  #rc-map-lb img { max-width: 100%; max-height: 82vh; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+  #rc-map-lb div { color: #fff; font-weight: 800; margin-top: 10px; font-size: 14px; }
   .rc-cars { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
   .rc-cars::-webkit-scrollbar { display: none; }
   .rc-sel-cond { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--text2); }
@@ -4981,6 +4988,78 @@ const RACER_SPECS = {
   gtr:      { L: 4545, W: 1755, H: 1340, wb: 2615, ro: 950, tE: 0.23, rS: 0.4,  rE: 0.62, wB: 0.76, belt: 0.56, nose: 0.84, tail: 'round', head: 'rect',  chrome: false, wing: 'gt',  flares: true },
 };
 Object.keys(RACER_CARS).forEach(k => { RACER_CARS[k].id = k; });
+
+// ── 產出的實景圖（assets/gen/）：有圖就用，沒有圖就維持原本的向量畫法 ──
+const racerGen = {
+  m: null, imgs: {}, redrawT: 0,
+  load() { fetch('/assets/gen/manifest.json').then(r => r.ok ? r.json() : null).then(m => { if (m) { this.m = m; this.redraw(); rcRefreshPanels(); } }).catch(() => {}); },
+  get(path) {
+    let i = this.imgs[path];
+    if (!i) { i = this.imgs[path] = new Image(); i.onload = () => this.redraw(); i.src = path; }
+    return i.complete && i.naturalWidth ? i : null;
+  },
+  car(id, view) { const v = this.m && this.m.cars[id]; return v && v.includes(view) ? this.get(`/assets/gen/cars/${id}/${view}.webp`) : null; },
+  sky(id) { return this.m && this.m.sky.includes(id) ? this.get(`/assets/gen/sky/${id}.webp`) : null; },
+  hasMap(id) { return !!(this.m && this.m.map && this.m.map.includes(id)); },
+  preload() { if (this.m) Object.keys(this.m.cars).forEach(id => ['rear', 'rearL', 'rearR'].forEach(v => this.car(id, v))); },
+  redraw() { // 圖是後來才載好的：把選單裡已經畫過的車重畫一次
+    clearTimeout(this.redrawT);
+    this.redrawT = setTimeout(() => {
+      document.querySelectorAll('#racer-modal canvas[data-car]').forEach(cv => {
+        const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+        drawRacerCar(x, cv.dataset.rival ? RACER_CARS[cv.dataset.car] : racerCarView(cv.dataset.car), cv.width / 2, cv.height - 14, cv.width * 0.4, racerPreviewOpt());
+      });
+      const h = document.getElementById('rh-car-cv');
+      if (h) { const x = h.getContext('2d'), id = racerSave.car; x.clearRect(0, 0, h.width, h.height); drawRacerCar(x, racerCarView(id), h.width / 2, h.height - 26, 150, { yaw: -0.5, pitch: 0.42, dmg: 1 - racerCond(id).dur / 100 }); }
+    }, 120);
+  },
+};
+// 地圖插圖：縮圖（賽道卡片）、大圖（賽前準備）、點一下放大
+function rcMapThumb(id, cls) { return racerGen.hasMap(id) ? `<img class="${cls}" src="/assets/gen/map/${id}.webp" alt="" loading="lazy" onclick="event.stopPropagation();rcShowMap('${id}')">` : ''; }
+window.rcShowMap = (id) => {
+  const t = (typeof racerFindTrack === 'function') ? racerFindTrack(id) : null, old = document.getElementById('rc-map-lb'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'rc-map-lb'; d.onclick = () => d.remove();
+  d.innerHTML = `<img src="/assets/gen/map/${id}.webp" alt=""><div>${t ? (t.city ? `${t.flag} ${t.city}` : t.name) : ''}（點一下關閉）</div>`; document.body.appendChild(d);
+};
+function rcRefreshPanels() { // 圖片清單是後來才載好的：選單開著的話重畫目前看得到的那一頁
+  const vis = (id) => { const e = document.getElementById(id); return e && e.style.display !== 'none' && e.offsetParent !== null; };
+  try { if (vis('racer-hub')) renderRacerHub(); else if (vis('racer-solo')) renderRacerSolo(); else if (vis('racer-prep') && racerPrep && racerPrep.trackId) renderRacerPrep(); } catch (e) {}
+}
+racerGen.load();
+// 用實車照片畫車（以車尾寬度 w 為基準）。畫得出來回傳 true。改過車色的車維持向量畫法。
+function rcDrawCarPhoto(c, car, w, o) {
+  const std = RACER_CARS[car.id];
+  if (!std || car.body !== std.body) return false;
+  const rear = racerGen.car(car.id, 'rear');
+  if (!rear) return false;
+  const yaw = o.yaw || 0, th = 0.3; // 轉得夠多才換成斜後方的圖
+  const view = yaw > th ? 'rearR' : yaw < -th ? 'rearL' : 'rear';
+  const img = view === 'rear' ? rear : racerGen.car(car.id, view) || rear;
+  const hRear = w * 1.06 * rear.naturalHeight / rear.naturalWidth;
+  const dh = img === rear ? hRear : hRear * 0.92, dw = dh * img.naturalWidth / img.naturalHeight, top = -dh + dh * 0.03;
+  c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(0, -dh * 0.03, dw * 0.5, dh * 0.08, 0, 0, 6.2832); c.fill();
+  c.drawImage(img, -dw / 2, top, dw, dh);
+  const dmg = o.dmg || 0;
+  if (dmg > 0.12 && w > 38) { // 刮痕（位置固定）
+    c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = Math.max(1, w * 0.01);
+    for (let i = 0, n = Math.min(9, Math.floor(dmg * 11)); i < n; i++) {
+      const x = (((i * 53) % 17) / 17 - 0.5) * dw * 0.65, y = -dh * (0.28 + ((i * 31) % 11) / 11 * 0.26);
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + w * (0.04 + (i % 3) * 0.02), y + w * 0.03); c.stroke();
+    }
+  }
+  const glow = (x, y, r, a, mid) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, a); if (mid) g.addColorStop(0.4, mid); g.addColorStop(1, 'rgba(255,40,30,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); };
+  if (img === rear && (o.brake || o.night)) {
+    c.globalCompositeOperation = 'lighter';
+    [-1, 1].forEach(s => glow(s * dw * 0.35, -dh * 0.5, Math.max(5, w * (o.brake ? 0.2 : 0.12)), o.brake ? 'rgba(255,60,45,0.75)' : 'rgba(255,40,40,0.35)'));
+    c.globalCompositeOperation = 'source-over';
+  }
+  if (img === rear && o.flame) {
+    c.globalCompositeOperation = 'lighter';
+    glow(dw * 0.26, -dh * 0.15, Math.max(8, w * 0.17), 'rgba(255,240,170,0.95)', 'rgba(255,140,40,0.6)');
+    c.globalCompositeOperation = 'source-over';
+  }
+  return true;
+}
 const RC_BODY_C = [0, 0.45, 1];
 function rcCross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 function rcFaceN(vs, outHint, c0) {
@@ -5128,6 +5207,7 @@ function drawRacerCar(c, car, cx, by, w, opt) {
     c.fillStyle = '#ff3b3b'; c.fillRect(-u * 0.42, -u * 0.4, u * 0.2, u * 0.1); c.fillRect(u * 0.22, -u * 0.4, u * 0.2, u * 0.1);
     c.restore(); return;
   }
+  if (!o.vector && rcDrawCarPhoto(c, car, w, o)) { c.restore(); return; }
   const M = racerCarModel(car.id || 'crown', !!car.stripe);
   const yaw = o.yaw || 0, pitch = rcClamp(o.pitch == null ? 0.7 : o.pitch, 0.1, 1.15);
   const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -6426,6 +6506,20 @@ function rcCloud(c, x, y, s, col, a) {
   c.globalAlpha = 1;
 }
 function rcDrawBackground(c, def, pal, rain) {
+  const pano = racerGen.sky(def.id);
+  if (pano) { // 實景遠景：左右鏡像接續，接縫看不出來
+    const h = RC.HORIZON + 2, w = h * pano.naturalWidth / pano.naturalHeight;
+    let x = -(((rc.skyOffset * RC_SKY_W) % (w * 2) + w * 2) % (w * 2));
+    for (let k = 0; x < RC.W; k++, x += w) {
+      if (x + w <= 0) continue;
+      if (k % 2) { c.save(); c.translate(x + w, 0); c.scale(-1, 1); c.drawImage(pano, 0, 0, w + 0.5, h); c.restore(); } else c.drawImage(pano, x, 0, w + 0.5, h);
+    }
+    if (rain > 0) { c.fillStyle = `rgba(60,70,85,${0.4 * rain})`; c.fillRect(0, 0, RC.W, h); }
+    const hz = c.createLinearGradient(0, RC.HORIZON - 14, 0, RC.HORIZON + 2); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, pal.fog);
+    c.fillStyle = hz; c.fillRect(0, RC.HORIZON - 14, RC.W, 16);
+    c.fillStyle = pal.fog; c.fillRect(0, RC.HORIZON, RC.W, RC.H - RC.HORIZON);
+    return;
+  }
   const g = c.createLinearGradient(0, 0, 0, RC.HORIZON);
   g.addColorStop(0, pal.sky[0]); g.addColorStop(1, pal.sky[1]);
   c.fillStyle = g; c.fillRect(0, 0, RC.W, RC.HORIZON + 2);
@@ -6904,6 +6998,12 @@ function rc3dRelease() {
   if (rc.r3d) { try { rc.r3d.dispose(); } catch (e) {} rc.r3d = null; }
   const box = document.getElementById('racer-box'); if (box) { box.classList.remove('on3d'); box.querySelectorAll('canvas.rc-gl').forEach(n => n.remove()); }
 }
+function rcBackdropImg(id) { // 等背景圖載好（最多 4 秒）；沒有圖回傳 null
+  return new Promise((done) => {
+    const t0 = Date.now(), tick = () => { const i = racerGen.sky(id); if (i || !(racerGen.m && racerGen.m.sky.includes(id)) || Date.now() - t0 > 4000) done(i); else setTimeout(tick, 60); };
+    tick();
+  });
+}
 async function rc3dStart() {
   rc3dRelease(); rc.slowN = 0; rc.slowT = 0; const tk = rc.r3dTk = (rc.r3dTk || 0) + 1;
   if (racerView !== '3d' || !rcWebGL()) return;
@@ -6916,7 +7016,7 @@ async function rc3dStart() {
     const box = document.getElementById('racer-box'), gl = document.createElement('canvas'); gl.className = 'rc-gl'; box.insertBefore(gl, rc.canvas);
     document.getElementById('racer-loading-t').textContent = '建立賽道與車輛…';
     await new Promise(r => setTimeout(r, 30));
-    const r3 = await rc3dMod.create({ glCanvas: gl, T: rc.track, tdef: rc.tdef, RC, env: rc.env, carsData: rc3dCars, baked, quality: rcQuality(), playerCar: { id: rc.carId, color: rc.carDef.body } });
+    const r3 = await rc3dMod.create({ backdrop: await rcBackdropImg(rc.tdef.id), glCanvas: gl, T: rc.track, tdef: rc.tdef, RC, env: rc.env, carsData: rc3dCars, baked, quality: rcQuality(), playerCar: { id: rc.carId, color: rc.carDef.body } });
     if (tk !== rc.r3dTk || rc.panel !== 'stage') { r3.dispose(); gl.remove(); ov.style.display = 'none'; rc.loading = false; return; }   // 載入途中就離開了
     rc.r3d = r3; box.classList.add('on3d'); rcSizeCanvas();
   } catch (e) {
@@ -7315,7 +7415,7 @@ function renderRacerHub() {
   const tracks = RACER_TRACKS.map(t => {
     const ok = racerUnlockedTrack(t), best = racerSave.bestPos[t.id], lap = racerSave.bestLap[t.id];
     return `<div class="rc-track ${racerSave.track === t.id ? 'sel' : ''} ${ok ? '' : 'locked'}" onclick="racerPickTrack('${t.id}')" style="color:${t.ink};background:linear-gradient(160deg,${t.sky[0]},${t.sky[1]})">
-      <div class="rc-track-icon">${t.icon}</div><div class="rc-track-name">${t.flag} ${t.city}</div><div class="rc-track-kind">${t.kind === 'street' ? '🏙️ 街道賽' : '🏁 專屬賽道'}・${(t.data.realLen / 1000).toFixed(1)} km</div>
+      ${rcMapThumb(t.id, 'rc-map-th')}<div class="rc-track-icon">${t.icon}</div><div class="rc-track-name">${t.flag} ${t.city}</div><div class="rc-track-kind">${t.kind === 'street' ? '🏙️ 街道賽' : '🏁 專屬賽道'}・${(t.data.realLen / 1000).toFixed(1)} km</div>
       <div class="rc-track-sub">${ok ? (best ? `最佳 第 ${best} 名` : '尚未完賽') : `🔒 擊敗 ${t.need} 位對手解鎖`}${ok && lap ? `<br>⏱ ${racerFmtLap(lap)}` : ''}</div></div>`;
   }).join('');
   const carsHtml = Object.keys(RACER_CARS).map(id => {
@@ -7385,13 +7485,14 @@ function renderRacerPrep() {
     ? `<div class="rc-bar-row"><button class="btn-submit btn-ghost" onclick="racerSoloPrep('${tdef.id}','${P.solo === 'attack' ? 'duel' : 'attack'}')">${P.solo === 'attack' ? '⚔️ 改單挑' : '⏱ 改計時賽'}</button><button class="btn-submit" onclick="${P.solo === 'attack' ? 'racerStartAttack()' : 'racerStartDuel()'}">${P.solo === 'attack' ? '⏱ 開始計時賽' : '⚔️ 開始單挑'}</button></div>`
     : `<div class="rc-bar-row"><button class="btn-submit ${P.meMs ? 'btn-ghost' : ''}" onclick="racerStartQuali()">⏱ ${P.meMs ? '再跑排位' : '排位賽'}${P.meMs ? '' : '<small>建議先跑</small>'}</button><button class="btn-submit ${P.meMs ? '' : 'btn-ghost'}" onclick="racerStartRace()">🏁 正賽<small>${P.meMs ? `P${pos} 起跑` : 'P10 起跑'}</small></button></div>`);
   el.innerHTML = `<div class="rc-card rc-env" style="background:linear-gradient(160deg,${tdef.sky[0]},${tdef.sky[1]});color:${tdef.ink}">
-      <div class="rc-env-title">${tdef.icon} ${tdef.name}</div><div class="rc-env-sub">${tdef.flag} ${solo ? racerCountryOf(tdef).name : `${tdef.city}・${tdef.country}`}　${solo ? '🏔️ 山道（路窄、護欄、連續彎）' : tdef.kind === 'street' ? '🏙️ 街道賽（兩側護牆，撞上去會受損）' : '🏁 專屬賽道（路寬、有路肩與草地緩衝）'}</div>
+      <div class="rc-env-title">${tdef.icon} ${tdef.name}</div><div class="rc-env-sub">${solo ? racerCountryOf(tdef).flag : tdef.flag} ${solo ? racerCountryOf(tdef).name : `${tdef.city}・${tdef.country}`}　${solo ? '🏔️ 山道（路窄、護欄、連續彎）' : tdef.kind === 'street' ? '🏙️ 街道賽（兩側護牆，撞上去會受損）' : '🏁 專屬賽道（路寬、有路肩與草地緩衝）'}</div>
       ${solo ? '' : `<div class="rc-claim-txt" style="margin:-2px 0 8px;color:inherit;opacity:.85">📏 真實賽道 ${(tdef.data.realLen / 1000).toFixed(2)} km・🌀 ${tdef.data.corners} 個彎・海拔高低差 ${tdef.data.elevMax - tdef.data.elevMin} m</div>`}
       <div class="rc-env-grid">
         <div><b>${rain ? '🌧️ 雨天' : '☀️ 晴天'}</b><small>${rain ? `雨量 ${Math.round(env.intensity * 100)}%・路面濕滑` : '路面乾燥'}</small></div>
         <div><b>💨 ${env.wind.toFixed(1)} m/s</b><small>順風加速、逆風減速、側風推車</small></div>
         <div><b>🛣️ ${sf.name}</b><small>抓地 ${Math.round(sf.grip * 100)}%・胎耗 ×${sf.wear}${sf.rough ? '・粗糙傷車' : ''}</small></div>
       </div></div>
+    ${racerGen.hasMap(tdef.id) ? `<img class="rc-map-big" src="/assets/gen/map/${tdef.id}.webp" alt="" onclick="rcShowMap('${tdef.id}')">` : ''}
     <div class="rc-sec-title">🚗 ${car.name} 車況</div>
     <div class="rc-card">${rcCondBarHtml('車身', cd.dur)}${rcCondBarHtml('輪胎', cd.tire)}
       <div class="rc-claim-txt" style="margin-top:8px">目前車況使極速／加速約為全新時的 ${Math.round(durF * 100)}%。${wearTxt}</div>
@@ -7439,7 +7540,7 @@ function renderRacerSolo() {
     const ok = racerTougeUnlocked(t), won = racerSave.tougeWon.includes(t.id), ri = racerRouteInfo(t), best = racerSave.bestLap[t.id], c = racerCountryOf(t);
     return `<div class="rc-road ${ok ? '' : 'locked'}" style="--rg1:${t.sky[0]};--rg2:${t.sky[1]}">
       <div class="rc-road-head"><div class="rc-road-flag">${c.flag}</div><div style="flex:1;min-width:0"><div class="rc-road-name">${t.name}</div><div class="rc-road-sub">${c.name}・${t.sub}</div></div>
-        <div class="rc-road-st">${won ? '✅' : ok ? '' : '🔒'}</div></div>
+        ${rcMapThumb(t.id, 'rc-road-map')}<div class="rc-road-st">${won ? '✅' : ok ? '' : '🔒'}</div></div>
       <div class="rc-road-chips"><span>📏 ${ri.km} km</span><span>${ri.dh < 0 ? '⬇️' : '⬆️'} 海拔 ${ri.start}→${ri.end} m（${ri.dh < 0 ? '落差' : '爬升'} ${Math.abs(ri.dh)} m）</span><span>🌀 ${ri.corners} 個彎${ri.hairpins ? `（髮夾彎 ${ri.hairpins}）` : ''}</span><span>${racerStars(t.diff)}</span></div>
       <div class="rc-road-rival">⚔️ 對手：<b>${t.rival.name}</b>（${RACER_CARS[t.rival.car].name}）<i>「${t.rival.quote}」</i></div>
       <div class="rc-road-foot"><div class="rc-road-best">${best ? `⏱ 你的紀錄 ${racerFmtLap(best)}` : ok ? '還沒有計時紀錄' : `需要先贏 ${t.need} 場山道單挑（目前 ${wins} 場）`}</div>
@@ -7700,7 +7801,7 @@ function rcStartTurntable(cv, id, dmg) {
     x.clearRect(0, 0, cv.width, cv.height);
     const g = x.createRadialGradient(360, 300, 20, 360, 300, 330); g.addColorStop(0, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.beginPath(); x.ellipse(360, 300, 330, 90, 0, 0, 6.2832); x.fill();
-    drawRacerCar(x, racerCarView(id), 360, 345, 250, { yaw: -0.55 + t * 0.55, pitch: 0.42, dmg });
+    drawRacerCar(x, racerCarView(id), 360, 345, 250, { yaw: -0.55 + t * 0.55, pitch: 0.42, dmg, vector: true });
     rc.turnRaf = requestAnimationFrame(loop);
   };
   rc.turnRaf = requestAnimationFrame(loop);
@@ -7910,6 +8011,7 @@ async function racerSyncTrackList() {
   } catch (e) { console.warn('racerSyncTrackList', e); }
 }
 window.openRacer = () => {
+  racerGen.preload();
   racerSyncTrackList();
   const modal = document.getElementById('racer-modal');
   rc.entry = null;

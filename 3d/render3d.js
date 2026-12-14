@@ -21,7 +21,7 @@ function canvasTex(w, h, draw, repeat, renderer) {
 }
 
 export async function create(opts) {
-  const { glCanvas, T, tdef, RC, env, carsData, baked, quality, playerCar } = opts;
+  const { glCanvas, T, tdef, RC, env, carsData, baked, quality, playerCar, backdrop } = opts;
   const hs = tdef.hs || 120, SEG = RC.SEG, halfW = RC.ROAD / SEG, N = T.segs.length, loop = !T.p2p;
   const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.pixelRatio || 2));
@@ -70,6 +70,35 @@ export async function create(opts) {
   boxBlur(PX, 3, 2); boxBlur(PZ, 3, 2);                 // 約 ±2 公尺：去掉鋸齒，不改變彎道形狀
   // 高度：資料的高度是每 60 公尺一個點、再量化成 0.5 公尺，直接畫會變一階一階的階梯 → 沿路線平滑成滑順的坡（約 ±20 公尺）
   boxBlur(PY, Math.round(20 / DS), 3);
+  { // 坡度上限 24%：山道的高度資料在陡坡上會有一兩百公尺內落差好幾十公尺的斷崖，畫出來變成垂直的牆。
+    // 先正向、反向各掃一次，把每一步的高低差夾在上限內（地面是跟著路面高度生成的，所以整段稍微墊高／削低不會跟地形脫節），再平滑一次。
+    const SMAX = 0.24, lim = SMAX * DS, n2 = loop ? M : M + 1;
+    for (let pass = 0; pass < 3; pass++) {
+      for (let r = 0; r < (loop ? 2 : 1); r++) for (let k = 0; k < M; k++) { const a = loop ? k % M : k, b = loop ? (k + 1) % M : k + 1, d = PY[b] - PY[a]; if (Math.abs(d) > lim) PY[b] = PY[a] + Math.sign(d) * lim; }
+      for (let r = 0; r < (loop ? 2 : 1); r++) for (let k = M - 1; k >= 0; k--) { const a = loop ? k % M : k, b = loop ? (k + 1) % M : k + 1, d = PY[a] - PY[b]; if (Math.abs(d) > lim) PY[a] = PY[b] + Math.sign(d) * lim; }
+    }
+    if (loop) PY[M] = PY[0]; boxBlur(PY, 10, 2);
+  }
+  const bridges = [];   // 墊高成橋的位置（平滑線上的索引）
+  { // 立體交叉：賽道或山道在平面上跟自己的另一段交疊、高度又差不多（鈴鹿的八字形、天門山的疊彎）時，把比較高（或比較後面）的那一段墊高成橋，淨高至少 6 公尺，並在下面立橋墩
+    const Wc = halfW * 2 + 0.8, C = 20, NEED = 6, HL = Math.round(140 / DS);
+    for (let round = 0; round < 8; round++) {
+      const g = new Map(); for (let i = 0; i <= M; i += 2) { const k = Math.floor(PX[i] / C) + ',' + Math.floor(PZ[i] / C); (g.get(k) || g.set(k, []).get(k)).push(i); }
+      let changed = false;
+      for (let i = 0; i <= M; i += 3) {
+        const cx = Math.floor(PX[i] / C), cz = Math.floor(PZ[i] / C);
+        for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) for (const j of (g.get(a + ',' + b) || [])) {
+          if (j <= i) continue; let dj = j - i; if (loop) dj = Math.min(dj, M - dj); if (dj * DS < 80) continue;
+          if (Math.hypot(PX[i] - PX[j], PZ[i] - PZ[j]) > Wc) continue;
+          const dy = PY[j] - PY[i]; if (Math.abs(dy) >= NEED) continue;
+          const hi = dy >= 0 ? j : i, need = NEED - Math.abs(dy); changed = true; bridges.push(hi);
+          for (let q = -HL; q <= HL; q++) { const qi = loop ? (hi + q + M) % M : hi + q; if (qi < 0 || qi > M) continue; PY[qi] += need * 0.5 * (1 + Math.cos(Math.PI * q / HL)); }
+          if (loop) PY[M] = PY[0];
+        }
+      }
+      if (!changed) break;
+    }
+  }
   const FX = new Float32Array(M + 1), FZ = new Float32Array(M + 1);          // 平滑線上每個點的前進方向
   for (let i = 0; i <= M; i++) {
     const a = loop ? (i - 1 + M) % M : Math.max(0, i - 1), b = loop ? (i + 1) % M : Math.min(M, i + 1);
@@ -104,6 +133,11 @@ export async function create(opts) {
   }
   const groundY = (x, z) => { const { y, d } = near(x, z); const lo = d < 120 ? minNear(x, z, 70) : y; return Math.min(y, lo) - 1.2 - Math.min(14, Math.max(0, d - 20) * 0.045); };
 
+  // 橋墩：路面離地面超過 3 公尺的地方（立體交叉的高架段、山壁外側的高路段）每 12 公尺立一根柱子
+  const pillars = [];
+  const nearBridge = k => bridges.some(b => { let d = Math.abs(b - k); if (loop) d = Math.min(d, M - d); return d * DS < 110; });
+  for (let k = 0; k < M; k += 16) { if (!nearBridge(k)) continue; const gy = groundY(PX[k], PZ[k]), h = PY[k] - gy; if (h > 3.2) pillars.push({ x: PX[k], z: PZ[k], y0: gy, h: h - 0.15, rot: Math.atan2(FX[k], FZ[k]) }); }
+
   // ───────── 天空、太陽（真實位置）、光 ─────────
   const sky = new Sky(); sky.scale.setScalar(4200); scene.add(sky);
   const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = !!quality.shadows;
@@ -128,6 +162,26 @@ export async function create(opts) {
     scene.fog.color.copy(new THREE.Color(0xaec2d8).multiplyScalar(0.12 + 0.88 * day).lerp(new THREE.Color(0x6c7480).multiplyScalar(0.2 + 0.8 * day), rain));
     scene.fog.density = 0.00035 + 0.0024 * rain;
     const tmp = new THREE.Scene(); tmp.add(sky); const rt = pmrem.fromScene(tmp, 0, 0.1, 5000); scene.add(sky); scene.environment = rt.texture; disposables.push(rt);
+  }
+
+  // ───────── 實景遠景（圍著鏡頭的環形背景板，上下淡出，接到天空與地面） ─────────
+  let backRing = null;
+  if (backdrop) {
+    const W = backdrop.naturalWidth, H = backdrop.naturalHeight;
+    const tex = canvasTex(W, H, (g) => {
+      g.drawImage(backdrop, 0, 0, W, H);
+      if (rain > 0) { g.fillStyle = `rgba(95,105,120,${0.45 * rain})`; g.fillRect(0, 0, W, H); }
+      g.globalCompositeOperation = 'destination-out';
+      const top = g.createLinearGradient(0, 0, 0, H * 0.3); top.addColorStop(0, 'rgba(0,0,0,1)'); top.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = top; g.fillRect(0, 0, W, H * 0.3);
+      const bot = g.createLinearGradient(0, H * 0.92, 0, H); bot.addColorStop(0, 'rgba(0,0,0,0)'); bot.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = bot; g.fillRect(0, H * 0.92, W, H * 0.08);
+      g.globalCompositeOperation = 'source-over';
+    }, null, renderer);
+    const R = 1500, REP = 4, hh = (2 * Math.PI * R / REP) * H / W;
+    tex.wrapS = THREE.MirroredRepeatWrapping; tex.repeat.set(REP, 1); tex.colorSpace = THREE.SRGBColorSpace;
+    const geo = new THREE.CylinderGeometry(R, R, hh, 96, 1, true); geo.scale(-1, 1, 1);
+    backRing = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false, toneMapped: false, depthWrite: false }));
+    backRing.name = 'backdrop'; backRing.userData.overhead = true; backRing.userData.lift = hh * (0.5 - 0.3); backRing.frustumCulled = false; backRing.renderOrder = -1;
+    scene.add(backRing); disposables.push(tex);
   }
 
   // ───────── 路面、路肩、護牆 ─────────
@@ -177,7 +231,7 @@ export async function create(opts) {
   const lineMats = {};
   T.segs.forEach((sg, i) => {
     const pq = at(i, 0, {}), pq2 = at(i + 0.5, 0, {});
-    if (sg.line) { const m = lineMats[sg.line] || (lineMats[sg.line] = new THREE.MeshBasicMaterial({ color: new THREE.Color(sg.line) })); const b = new THREE.Mesh(new THREE.PlaneGeometry(W2 * 2, 1).rotateX(-Math.PI / 2), m); b.position.set(pq2.x, pq2.y + 0.07, pq2.z); b.rotation.y = Math.atan2(-pq.tx, -pq.tz) + Math.PI; b.renderOrder = 2; scene.add(b); }
+    if (sg.line) { const m = lineMats[sg.line] || (lineMats[sg.line] = new THREE.MeshBasicMaterial({ color: new THREE.Color(sg.line) })); const b = new THREE.Mesh(new THREE.PlaneGeometry(W2 * 2, 1).rotateX(-Math.PI / 2), m); b.position.set(pq2.x, pq2.y + 0.07, pq2.z); b.rotation.y = Math.atan2(-pq.tx, -pq.tz) + Math.PI; b.renderOrder = 2; b.userData.overhead = true; scene.add(b); }
     if (sg.gantry) {
       const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x2b2f3a, roughness: 0.6 });
       [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.5), m); p.position.set(s * (W2 + 1.2), 3.5, 0); g.add(p); });
@@ -280,6 +334,11 @@ export async function create(opts) {
     }
   });
 
+  if (pillars.length) {
+    const pm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x9a9fa8, roughness: 0.8 }), pillars.length), M4p = new THREE.Matrix4(), Qp = new THREE.Quaternion(), Sp = new THREE.Vector3(), Pp = new THREE.Vector3();
+    pillars.forEach((p, k) => { Qp.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot); Sp.set(W2 * 1.1, p.h, 1.4); Pp.set(p.x, p.y0 + p.h / 2, p.z); M4p.compose(Pp, Qp, Sp); pm.setMatrixAt(k, M4p); });
+    pm.castShadow = true; pm.receiveShadow = true; pm.name = 'pillar'; scene.add(pm);
+  }
   // ───────── 雨 ─────────
   const RAIN_N = quality.rainN || 5000, rainPos = new Float32Array(RAIN_N * 3), rainVel = new Float32Array(RAIN_N), RB = { x: 80, y: 45, z: 80 };
   for (let i = 0; i < RAIN_N; i++) { rainPos[i * 3] = (rnd() - 0.5) * RB.x * 2; rainPos[i * 3 + 1] = rnd() * RB.y; rainPos[i * 3 + 2] = (rnd() - 0.5) * RB.z * 2; rainVel[i] = 24 + rnd() * 10; }
@@ -361,6 +420,7 @@ export async function create(opts) {
     if (st.crashT > 0) { shakeT += dt; camera.position.x += Math.sin(shakeT * 70) * 0.06; camera.position.y += Math.cos(shakeT * 83) * 0.05; }
     camera.lookAt(camLook);
     const asp = camera.aspect, fov = (asp < 0.8 ? 68 : 54) + clamp(spdMs / 55, 0, 1) * 6; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (backRing) backRing.position.set(camera.position.x, camera.position.y + backRing.userData.lift, camera.position.z);
     stepRain(dt);
     renderer.render(scene, camera);
   }
@@ -398,5 +458,5 @@ export async function create(opts) {
     }
     return { samples: n, over: bad, at: at_ };
   }
-  return { frame, resize, dispose, audit, overRoad, camera, scene, at, N, dense: { PX, PZ, PY, M, DS, nodeK }, info: { scenery: { dropped: droppedScn, moved: movedScn }, closeErr: Math.round(closeErr), buildings: nBuild, hour, alt: alt / D2R, headOn }, renderer };
+  return { frame, resize, dispose, audit, overRoad, camera, scene, at, N, dense: { PX, PZ, PY, M, DS, nodeK }, info: { bridges: bridges.length, pillars: pillars.length, scenery: { dropped: droppedScn, moved: movedScn }, closeErr: Math.round(closeErr), buildings: nBuild, hour, alt: alt / D2R, headOn }, renderer };
 }
