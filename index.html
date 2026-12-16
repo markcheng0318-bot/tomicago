@@ -1362,7 +1362,9 @@
   .rc-start-bar {
     position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 14px;
     background: linear-gradient(to bottom, transparent, var(--bg) 45%);
+    z-index: 4; pointer-events: none; /* 要疊在結算頁（position: relative）上面，否則按鈕點不到；只有按鈕本身接點擊 */
   }
+  .rc-start-bar button { pointer-events: auto; }
   .rc-start-bar .btn-submit { display: flex; width: 100%; max-width: 532px; margin: 0 auto; }
   .rc-sec-title { font-size: 13px; font-weight: 700; color: var(--text2); margin: 20px 2px 10px; letter-spacing: 1px; display: flex; justify-content: space-between; }
   .rc-sec-title:first-child { margin-top: 0; }
