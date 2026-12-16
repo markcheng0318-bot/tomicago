@@ -1,5 +1,104 @@
 {
- "cars": {},
+ "cars": {
+  "crown": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "integra": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "civic": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "gtr": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "skyline": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "ae86": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "lancer": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "bluebird": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "chaser": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "rx7": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "galant": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "familia": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "silvia": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ],
+  "celica": [
+   "front34",
+   "rear",
+   "rearL",
+   "rearR",
+   "side"
+  ]
+ },
  "sky": [
   "at-glockner",
   "br-rastro",
@@ -61,5 +160,14 @@
   "us-dragon",
   "us-pikes",
   "vegas"
+ ],
+ "tex": [
+  "asphalt",
+  "concrete",
+  "grass",
+  "gravel",
+  "tree_broad",
+  "tree_palm",
+  "tree_pine"
  ]
 }

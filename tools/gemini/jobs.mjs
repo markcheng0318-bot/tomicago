@@ -13,7 +13,7 @@ export const CARS = {
   ae86:     { real: '1985 Toyota Corolla Levin AE86 (GT-APEX) two-door coupe with fixed headlights', color: 'white with black lower body and black hood (panda two-tone)', note: '' },
   bluebird: { real: '1980 Nissan Bluebird 910 four-door sedan', color: 'dark green', note: '' },
   familia:  { real: '1980 Mazda Familia (323, BD) three-door hatchback', color: 'amber orange', note: '' },
-  galant:   { real: '1971 Mitsubishi Galant GTO MR two-door hardtop coupe', color: 'violet purple', note: '' },
+  galant:   { real: '1971 Mitsubishi Galant GTO MR two-door hardtop coupe', color: 'violet purple', note: '', bg: 'pure bright green background (#00FF00)' },  // 紫色車用綠幕，避免跟洋紅混在一起
   celica:   { real: '1981 Toyota Celica GT (A60) two-door notchback coupe with a separate trunk lid (not the liftback), retractable headlights', color: 'orange', note: '' },
   silvia:   { real: '1988 Nissan Silvia K\'s (S13) two-door coupe with pop-up-free fixed headlights', color: 'sky blue', note: '' },
   integra:  { real: '1995 Honda Integra Type R (DC2) three-door coupe with the large rear wing', color: 'red', note: '' },
@@ -38,7 +38,7 @@ export function carJobs(ids = Object.keys(CARS)) {
     for (const [view, desc] of Object.entries(CAR_VIEWS)) {
       jobs.push({
         kind: 'cars', id: `${id}/${view}`, aspect: view === 'side' || view === 'front34' ? '3:2' : '4:3',
-        prompt: `Photorealistic studio photograph of a real ${c.real}, painted ${c.color}, stock factory condition, clean, ${desc}. Reproduce the exact body shape, proportions, headlights, grille, tail lights, bumpers, wheels and badges of this specific model and generation as built by the manufacturer. The car sits on a completely flat, solid, uniform pure magenta background (#FF00FF) with no floor, no reflections, no shadow and no gradient. No text, no watermark, no people, no other objects. The whole car is fully inside the frame with a margin around it.`,
+        prompt: `Photorealistic studio photograph of a real ${c.real}, painted ${c.color}, stock factory condition, clean, ${desc}. Reproduce the exact body shape, proportions, headlights, grille, tail lights, bumpers, wheels and badges of this specific model and generation as built by the manufacturer. The car sits on a completely flat, solid, uniform ${c.bg || 'pure magenta background (#FF00FF)'} with no floor, no reflections, no shadow and no gradient. No text, no watermark, no people, no other objects. The whole car is fully inside the frame with a margin around it.`,
         out: `cars/${id}/${view}`,
       });
     }
@@ -82,4 +82,20 @@ export function mapJobs(only) {
     jobs.push({ kind: 'map', id: t.id, aspect: '1:1', out: `map/${t.id}`, ref: `ref/${t.id}.png`, prompt: `Turn the attached white line drawing on black into a beautiful illustrated top-down tourist-map style poster of ${t.label}. The road/track MUST follow exactly the shape of the white line in the attached image (same turns, same proportions, same position and size in the frame). Draw the track as a grey asphalt ribbon with a red-and-white kerb edge, a small chequered start marker where the line begins, and surround it with the real geography of the place: terrain, water, forests, buildings and well-known landmarks at their true relative positions. Warm hand-painted flat illustration style, soft colours. No text, no letters, no numbers, no labels, no watermark.` });
   }
   return jobs;
+}
+
+// 賽道材質與路邊樹木（3D 畫面用）
+export function texJobs() {
+  const flat = 'Photorealistic orthographic top-down texture photograph, camera pointing straight down, filling the whole square frame edge to edge, perfectly even flat overcast lighting with no shadows, no vignetting, no perspective, uniform density so it can be tiled seamlessly. No objects, no lines, no markings, no text, no watermark.';
+  const tree = 'Photorealistic studio cut-out photograph of one single complete tree seen from the side at eye level, the whole tree from the base of the trunk to the top of the crown fully inside the frame and centered, on a completely flat, solid, uniform pure magenta background (#FF00FF), no ground, no grass, no shadow, no gradient, no text, no watermark.';
+  const items = {
+    asphalt: `Dry racing circuit asphalt, fine dense aggregate, medium-dark grey, about 2 metres square. ${flat}`,
+    grass: `Short mown lawn grass as beside a race track, natural slightly uneven green with a few dry blades, about 2 metres square. ${flat}`,
+    gravel: `Race track gravel trap: small rounded beige-tan pebbles, about 2 metres square. ${flat}`,
+    concrete: `Weathered light grey concrete barrier surface with fine pores and faint stains, about 2 metres square. ${flat}`,
+    tree_broad: `A mature broadleaf tree with a dense natural green crown. ${tree}`,
+    tree_pine: `A tall Japanese cedar conifer with dense dark green foliage. ${tree}`,
+    tree_palm: `A tall fan palm tree with a slender trunk. ${tree}`,
+  };
+  return Object.entries(items).map(([id, prompt]) => ({ kind: 'tex', id, aspect: '1:1', out: `tex/${id}`, prompt }));
 }

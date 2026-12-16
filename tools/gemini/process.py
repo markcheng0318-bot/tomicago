@@ -72,6 +72,34 @@ def trim_border(im):
     if t + b + l + r == 0: return im
     return im.crop((l + 3 if l else 0, t + 3 if t else 0, w - r - 3 if r else w, h - b - 3 if b else h))
 
+def key_green(img):
+    # 綠幕版（紫色車身用）：去背、去綠色溢色，車窗透出的綠改成深色玻璃
+    from scipy import ndimage
+    im = img.convert('RGB').copy()
+    w, h = im.size; s = int(min(w, h) * 0.11)
+    im.paste((0, 255, 0), (w - s, h - s, w, h))  # 右下角浮水印
+    a = np.asarray(im).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = g - np.maximum(r, b)
+    lab, _ = ndimage.label(m > 40)
+    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    bgc = np.isin(lab, border[border > 0])
+    bgc = ndimage.binary_dilation(bgc, iterations=1) & (m > 15)
+    alpha = np.where(bgc, np.clip((90 - m) / 75.0, 0, 1), 1.0)
+    alpha = np.where((m > 90) & (g > 150), 0.0, alpha)  # 輪子間、車底被圍住的純綠
+    out = a.copy()
+    spill = m > 0  # 紫色車身本來就不會 g > max(r,b)，整張壓掉綠色溢色很安全
+    out[..., 1] = np.where(spill, np.maximum(r, b), g)
+    glass = (~bgc) & (alpha > 0) & (m > 14)
+    lum = np.maximum(r, b)
+    for c, v in enumerate((lum * 0.75 + 12, lum * 0.80 + 15, lum * 0.90 + 20)): out[..., c] = np.where(glass, v, out[..., c])
+    out = np.clip(out, 0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([out, (alpha * 255).astype(np.uint8)]))
+
+def is_green_bg(img):
+    r, g, b = img.convert('RGB').getpixel((4, 4))
+    return g > 150 and r < 120 and b < 120
+
 def crop_alpha(im, pad=6):
     bbox = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
     if not bbox: return im
@@ -81,7 +109,7 @@ def crop_alpha(im, pad=6):
 # 產圖模型常把左右弄反，這裡依實際檢查結果修正。規定：rearL＝車頭朝左（看得到左側），rearR＝車頭朝右。
 # 'swap'＝兩張檔名對調；'rearL'/'rearR'＝該張左右鏡像（兩張朝同一邊時）。重產某張圖後要重新檢查這張表。
 FACING = {'crown': 'rearR', 'ae86': 'rearR', 'integra': 'rearR', 'skyline': 'rearL', 'civic': 'rearL',
-          'bluebird': 'swap', 'galant': 'swap',
+          'bluebird': 'swap', 'galant': 'rearR',
           'rx7': 'swap', 'lancer': 'rearR'}
 
 manifest = {'cars': {}, 'sky': [], 'map': []}
@@ -103,8 +131,8 @@ for kind in ('cars', 'sky', 'map'):
                 elif fix == view:
                     im = im.transpose(Image.FLIP_LEFT_RIGHT)
                     # 鏡像後浮水印跑到左下角，先蓋掉
-                    s = int(min(im.size) * 0.11); im = im.convert('RGB'); im.paste((255, 0, 255), (0, im.height - s, s, im.height))
-                im = crop_alpha(key_magenta(im, purple_body=(cid == 'galant'))); w = 720 if view in ('side', 'front34') else 560
+                    s = int(min(im.size) * 0.11); im = im.convert('RGB'); im.paste((0, 255, 0) if is_green_bg(im) else (255, 0, 255), (0, im.height - s, s, im.height))
+                im = crop_alpha(key_green(im) if is_green_bg(im) else key_magenta(im, purple_body=(cid == 'galant'))); w = 720 if view in ('side', 'front34') else 560
                 im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS); im.save(dst, 'WEBP', quality=84, method=6)
                 manifest['cars'].setdefault(cid, []).append(view)
             else:
@@ -114,6 +142,65 @@ for kind in ('cars', 'sky', 'map'):
                 if kind == 'sky': im = im.crop((0, 0, im.width, round(im.height * (0.52 if rel in ('jp-akina', 'tw-yangjin') else 0.66))))  # 前兩張山路圖是俯瞰角度，只取遠山
                 im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS); im.save(dst, 'WEBP', quality=80, method=6)
                 manifest[kind].append(rel)
+# 同一台車各視角的車色不一致時（模型每張深淺不同），以車尾那張為準調整車身的色相／飽和度／亮度
+TONE = {'silvia': (125, 180)}  # 車身色相範圍（PIL 的 H：0-255）
+def tone_stats(a, hsv, lo, hi):
+    mask = (a[..., 3] > 200) & (hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] > 50) & (hsv[..., 2] > 50)
+    return mask, np.median(hsv[mask], axis=0)
+for cid, (lo, hi) in TONE.items():
+    def load(view):
+        im = Image.open(os.path.join(out_dir, 'cars', cid, view + '.webp')).convert('RGBA')
+        return np.asarray(im).astype(np.float32), np.asarray(im.convert('RGB').convert('HSV')).astype(np.float32)
+    if 'rear' not in manifest['cars'].get(cid, []): continue
+    _, ref = tone_stats(*load('rear'), lo, hi)
+    for view in manifest['cars'][cid]:
+        if view == 'rear': continue
+        a, hsv = load(view); mask, cur = tone_stats(a, hsv, lo, hi)
+        new = hsv.copy()
+        new[..., 0] = hsv[..., 0] + (ref[0] - cur[0])
+        new[..., 1] = hsv[..., 1] * (ref[1] / cur[1])
+        new[..., 2] = hsv[..., 2] * (ref[2] / cur[2])
+        u = np.clip(new, 0, 255).astype(np.uint8)
+        rgb = np.asarray(Image.merge('HSV', [Image.fromarray(u[..., i]) for i in range(3)]).convert('RGB')).astype(np.float32)
+        out = a.copy(); out[..., :3] = np.where(mask[..., None], rgb, a[..., :3])
+        Image.fromarray(out.astype(np.uint8)).save(os.path.join(out_dir, 'cars', cid, view + '.webp'), 'WEBP', quality=84, method=6)
+# ── 賽道材質（做成可無縫拼接）與路邊樹木（去背）──
+def seamless(a):
+    h, w = a.shape[:2]
+    ramp = lambda n: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / (n * 0.22), 0, 1)
+    wt = (ramp(h)[:, None] * ramp(w)[None, :])[..., None]
+    rolled = np.roll(a, (h // 2, w // 2), axis=(0, 1))
+    mean = a.mean(axis=(0, 1))
+    mix = (a - mean) * wt + (rolled - mean) * (1 - wt)
+    norm = np.sqrt(wt ** 2 + (1 - wt) ** 2)  # 混合會讓對比變淡，補回來
+    return np.clip(mean + mix / norm, 0, 255)
+
+def key_tree(img):
+    im = img.convert('RGB').copy(); w, h = im.size; s = int(min(w, h) * 0.11)
+    im.paste((255, 0, 255), (w - s, h - s, w, h))
+    a = np.asarray(im).astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b) - g
+    alpha = np.clip((60 - m) / 45.0, 0, 1)
+    out = a.copy(); spill = np.clip(m, 0, 255)
+    out[..., 0] = r - spill; out[..., 2] = b - spill
+    return Image.fromarray(np.dstack([np.clip(out, 0, 255), alpha * 255]).astype(np.uint8))
+
+tex_dir = os.path.join(raw_dir, 'tex')
+if os.path.isdir(tex_dir):
+    manifest['tex'] = []
+    os.makedirs(os.path.join(out_dir, 'tex'), exist_ok=True)
+    for f in sorted(os.listdir(tex_dir)):
+        if not f.endswith('.png'): continue
+        n = f[:-4]; im = Image.open(os.path.join(tex_dir, f)); dst = os.path.join(out_dir, 'tex', n + '.webp')
+        if n.startswith('tree_'):
+            im = crop_alpha(key_tree(im), pad=2)
+            im = im.resize((round(im.width * 512 / im.height), 512), Image.LANCZOS); im.save(dst, 'WEBP', quality=86, method=6)
+        else:
+            c = im.convert('RGB').crop((0, 0, round(im.width * 0.88), round(im.height * 0.88)))  # 避開右下角浮水印
+            c = Image.fromarray(seamless(np.asarray(c.resize((512, 512), Image.LANCZOS)).astype(np.float32)).astype(np.uint8))
+            c.save(dst, 'WEBP', quality=86, method=6)
+        manifest['tex'].append(n)
+
 for k in manifest['cars']: manifest['cars'][k].sort()
 manifest['sky'].sort(); manifest['map'].sort()
 os.makedirs(out_dir, exist_ok=True)

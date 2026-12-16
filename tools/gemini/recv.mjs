@@ -28,7 +28,7 @@ http.createServer((req, res) => {
     const only = (u.searchParams.get('only') || '').split(',').filter(Boolean);
     const skip = u.searchParams.get('skipDone') !== '0';
     import('./jobs.mjs').then((m) => {
-      const fn = { cars: m.carJobs, sky: m.skyJobs, map: m.mapJobs }[kind];
+      const fn = { cars: m.carJobs, sky: m.skyJobs, map: m.mapJobs, tex: m.texJobs }[kind];
       let jobs = fn ? fn() : [];
       if (aspect) jobs = jobs.filter((j) => j.aspect === aspect);
       if (only.length) jobs = jobs.filter((j) => only.some((o) => j.id === o || j.id.startsWith(o + '/')));

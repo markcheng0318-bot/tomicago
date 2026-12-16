@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { buildCar } from './car3d.js';
+import { loadTextures, buildTrackside, billboardTrees, makeGroundDetail, groundColor } from './trackside.js';
 
 const D2R = Math.PI / 180, A_PHYS = 0.009;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -186,47 +187,11 @@ export async function create(opts) {
 
   // ───────── 路面、路肩、護牆 ─────────
   const rr = seeded(99);
-  const asphaltTex = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = tdef.road_c ? tdef.road_c[0] : '#4a4c53'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(30,32,38,0.42)'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 26000; i++) { const v = 40 + rr() * 70; g.fillStyle = `rgba(${v},${v},${v + 4},${0.25 + rr() * 0.4})`; g.fillRect(rr() * w, rr() * h, 1 + rr() * 1.6, 1 + rr() * 1.6); }
-    for (const x of [0.30, 0.70]) { const gr = g.createLinearGradient((x - 0.09) * w, 0, (x + 0.09) * w, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect((x - 0.09) * w, 0, 0.18 * w, h); }
-    g.fillStyle = 'rgba(245,245,245,0.92)'; g.fillRect(0.02 * w, 0, 0.012 * w, h); g.fillRect(0.968 * w, 0, 0.012 * w, h);
-  }, null, renderer);
+  const TX = await loadTextures(), ground = makeGroundDetail(TX, renderer);
   const puddleTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { const x = rr() * w, y = rr() * h, r = 14 + rr() * 46, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } }, null, renderer);
   puddleTex.colorSpace = THREE.NoColorSpace;
   const W2 = halfW;                                      // 路面半寬（公尺）
-  function ribbon(offA, offB, dy, vScale, hDelta, dyB) {     // 沿路線的帶狀曲面；hDelta 不為 0 時做成垂直牆面
-    const pos = [], uv = [], idx = [];
-    for (let i = 0; i <= M; i++) {
-      const fx = FX[i], fz = FZ[i], rx = -fz, rz = fx;
-      if (hDelta) pos.push(PX[i] + rx * offA, PY[i] + dy, PZ[i] + rz * offA, PX[i] + rx * offA, PY[i] + dy + hDelta, PZ[i] + rz * offA);
-      else pos.push(PX[i] + rx * offA, PY[i] + dy, PZ[i] + rz * offA, PX[i] + rx * offB, PY[i] + (dyB === undefined ? dy : dyB), PZ[i] + rz * offB);
-      const v = i * DS / vScale; uv.push(0, v, 1, v);
-      if (i < M) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
-  }
-  const roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.93, metalness: 0 });
-  roadMat.roughness = 0.93 - 0.74 * rain; roadMat.color.setScalar(1 - 0.38 * rain); roadMat.envMapIntensity = 0.5 + 1.6 * rain; if (rain > 0.12) roadMat.roughnessMap = puddleTex;
-  const roadMesh = new THREE.Mesh(ribbon(-W2, W2, 0.04, 10), roadMat); roadMesh.name = 'road'; roadMesh.receiveShadow = true; scene.add(roadMesh);
-  const rumbleCols = tdef.rumble || ['#d62828', '#f1f1f1'];
-  const kerbTex = canvasTex(128, 32, (g, w, h) => { for (let i = 0; i < 4; i++) { g.fillStyle = rumbleCols[i % 2]; g.fillRect(i * 32, 0, 32, h); } }, null, renderer);
-  [[-1], [1]].forEach(([s]) => {
-    const g = ribbon(s * W2, s * (W2 + 0.9), 0.06, 3); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: kerbTex, roughness: 0.6, side: THREE.DoubleSide })); m.name = 'kerb'; m.receiveShadow = true; scene.add(m);
-  });
-  { // 路肩外側的草地帶：緊貼著路面高度、往外慢慢降低，這樣不管路面多斜，路和地面之間都不會出現破洞或把路蓋住
-    const gc = new THREE.Color(tdef.grass ? tdef.grass[0] : '#4a9a4e'), sm = new THREE.MeshStandardMaterial({ color: gc, roughness: 0.96, side: THREE.DoubleSide });
-    [[-1], [1]].forEach(([sd]) => { const g = ribbon(sd * (W2 + 0.85), sd * (W2 + 0.85 + 22), 0.0, 8, 0, -1.6); const m = new THREE.Mesh(g, sm); m.name = 'shoulder'; m.receiveShadow = true; scene.add(m); });
-  }
-  if (tdef.wall) {
-    const wallCols = tdef.wall.cols, wH = Math.max(0.9, tdef.wall.h / SEG), off = W2 * tdef.wall.off + 0.35;
-    const tex = canvasTex(64, 64, (g, w, h) => { g.fillStyle = wallCols[0]; g.fillRect(0, 0, w, h / 2); g.fillStyle = wallCols[1]; g.fillRect(0, h / 2, w, h / 2); }, null, renderer);
-    [[-1], [1]].forEach(([s]) => { const g = ribbon(s * off, 0, 0.04, 6, wH); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; scene.add(m); });
-  } else {
-    // 一般賽道：路肩外有低矮的護欄
-    const gm = new THREE.MeshStandardMaterial({ color: 0xcfd3d9, roughness: 0.55, metalness: 0.6, side: THREE.DoubleSide });
-    [[-1], [1]].forEach(([s]) => { const g = ribbon(s * (W2 + 3.2), 0, 0.05, 6, 0.75); const m = new THREE.Mesh(g, gm); m.castShadow = true; scene.add(m); });
-  }
+  buildTrackside({ scene, renderer, tdef, TX, ground, rr, M, DS, PX, PY, PZ, FX, FZ, W2, loop, groundY, nightK, rain, puddleTex, SEG });
   // 起跑／終點線與門架
   const lineMats = {};
   T.segs.forEach((sg, i) => {
@@ -243,16 +208,17 @@ export async function create(opts) {
   // ───────── 地面（跟著路線高度起伏）─────────
   {
     const pad = 420, w = maxX - minX + pad * 2, h = maxZ - minZ + pad * 2, cell = clamp(Math.sqrt(w * h / 22000), 14, 60);
-    const nx = Math.ceil(w / cell), nz = Math.ceil(h / cell), pos = new Float32Array((nx + 1) * (nz + 1) * 3), col = new Float32Array((nx + 1) * (nz + 1) * 3), idx = [];
-    const g0 = new THREE.Color(tdef.grass ? tdef.grass[0] : '#4a9a4e'), g1 = new THREE.Color(tdef.grass ? tdef.grass[1] : '#428f46'), far = new THREE.Color(tdef.mtn || '#7aa6c4'), c = new THREE.Color();
+    const nx = Math.ceil(w / cell), nz = Math.ceil(h / cell), pos = new Float32Array((nx + 1) * (nz + 1) * 3), col = new Float32Array((nx + 1) * (nz + 1) * 3), uvs = new Float32Array((nx + 1) * (nz + 1) * 2), idx = [];
+    const g0 = groundColor(tdef.grass ? tdef.grass[0] : '#4a9a4e', ground.mean), g1 = groundColor(tdef.grass ? tdef.grass[1] : '#428f46', ground.mean), far = new THREE.Color(tdef.mtn || '#7aa6c4'), c = new THREE.Color();
     for (let k = 0, iz = 0; iz <= nz; iz++) for (let ix = 0; ix <= nx; ix++, k += 3) {
       const x = minX - pad + ix * cell, z = minZ - pad + iz * cell, ng = near(x, z);
-      pos[k] = x; pos[k + 1] = groundY(x, z); pos[k + 2] = z;
+      pos[k] = x; pos[k + 1] = groundY(x, z); pos[k + 2] = z; uvs[k / 3 * 2] = x / 4; uvs[k / 3 * 2 + 1] = z / 4;
       c.copy(g0).lerp(g1, rnd()).lerp(far, clamp((ng.d - 120) / 500, 0, 0.55)); col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
     }
     for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) { const a = iz * (nx + 1) + ix, b = a + 1, d = a + nx + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const gm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 })); gm.name = 'ground'; gm.receiveShadow = true; scene.add(gm);
+    g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    const gm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, map: ground.tex, color: new THREE.Color().setScalar(ground.gain) })); gm.name = 'ground'; gm.receiveShadow = true; scene.add(gm);
   }
 
   // ───────── 建物：OpenStreetMap 真實輪廓（已預先排除壓到賽道的），沒有資料的賽道只用遊戲內的景物 ─────────
@@ -299,7 +265,17 @@ export async function create(opts) {
     const aligned = FOOT[sp.type] && FOOT[sp.type].along;
     (inst[sp.type] = inst[sp.type] || []).push({ x: q.x, y: groundY(q.x, q.z), z: q.z, s: sc, rot: aligned ? (aligned === 'x' ? Math.atan2(-q.tz, q.tx) : Math.atan2(q.tx, q.tz)) : sp.seed * 6.28, tx: q.tx, tz: q.tz, side });
   }));
+  if (tdef.kind === 'touge' && !['cl-caracoles', 'it-stelvio', 'us-pikes', 'at-glockner', 'tw-wuling'].includes(tdef.id)) {
+    const tr = seeded((tdef.seed || 7) + 5);   // 山林：沿路兩側散種（高山、沙漠路線不種）
+    for (let i = 0; i < N; i += 3) {
+      if (tr() > 0.55) continue;
+      const side = tr() < 0.5 ? -1 : 1, lat = side * (clearR + 1 + tr() * tr() * 34), q = at(i + 0.5, lat, {}), type = tr() < 0.55 ? 'pine' : 'tree', sc = 0.7 + tr() * 0.7;
+      if (footClear(type, q.x, q.z, q.tx, q.tz, sc) < clearR) continue;
+      (inst[type] = inst[type] || []).push({ x: q.x, y: groundY(q.x, q.z), z: q.z, s: sc, rot: tr() * 6.28, tx: q.tx, tz: q.tz, side });
+    }
+  }
   Object.keys(inst).forEach(k => { inst[k].__t = k; });
+  for (const [type, img, mw, mh] of [['tree', TX.tree_broad, 5.0, 6.6], ['pine', TX.tree_pine, 4.0, 8.5], ['palm', TX.tree_palm, 5.0, 10]]) if (billboardTrees(scene, renderer, inst[type], img, mw, mh)) delete inst[type];
   const tagT = (arr, k) => { arr.__t = k; return arr; };
   const leafCol = new THREE.Color(tdef.leaf || '#3b9a45');
   function instMesh(geos, list, tint) {
@@ -427,7 +403,7 @@ export async function create(opts) {
   function resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   function dispose() {
     cars.forEach(c => { c.api.dispose(); });
-    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { ['map', 'emissiveMap', 'roughnessMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); } });
+    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { ['map', 'emissiveMap', 'roughnessMap', 'normalMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); } });
     disposables.forEach(d => d.dispose()); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss();
   }
   // 檢查：建物輪廓有沒有壓到路面（含路肩與護牆）；回傳壓到的路段數與建物離路中心線最近的距離
