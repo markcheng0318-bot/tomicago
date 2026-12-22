@@ -2,12 +2,12 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TomicaGo">
-<meta name="theme-color" content="#E8001D">
+<meta name="theme-color" content="#0D0D0D">
 <link rel="manifest" href="manifest.json">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -33,8 +33,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
   /* ── THEME VARIABLES ── */
-  :root {
+  :root, [data-theme="dark"] {
     --red: #E8001D;
+    --red-text: #FF5C69;   /* 紅色「文字」用這個，深色底上才夠清楚；底色仍用 --red */
+    --gold-text: #D4A843;
     --red-dim: rgba(232,0,29,0.12);
     --gold: #D4A843;
     --gold-dim: rgba(212,168,67,0.12);
@@ -48,7 +50,7 @@
     --border2: #333;
     --text: #F0F0F0;
     --text2: #A0A0A0;
-    --text3: #606060;
+    --text3: #8C8C8C;
 
     --nav-h: 64px;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -63,8 +65,10 @@
     --border: #E8DDB8;
     --border2: #DDD0A0;
     --text: #2A2218;
-    --text2: #6B5E3E;
-    --text3: #A89870;
+    --text2: #5C5034;
+    --text3: #71633B;
+    --red-text: #C40018;
+    --gold-text: #805A00;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -129,10 +133,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .nav-item.active { color: var(--red); }
+  .nav-item.active { color: var(--red-text); }
   .icon-btn.add-car-btn { background: var(--red); color: #fff; border-color: var(--red); }
   .nav-item svg { width: 22px; height: 22px; }
-  .nav-label { font-size: 10px; letter-spacing: 0.5px; }
+  .nav-label { font-size: 11px; letter-spacing: 0.5px; }
 
   .nav-center {
     flex: 1;
@@ -231,7 +235,7 @@
 
   /* ── PAGE HEADER ── */
   .page-header {
-    padding: 20px 20px 12px;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -292,7 +296,7 @@
   }
 
   .stat-chip-label {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text2);
     margin-top: 3px;
     letter-spacing: 0.5px;
@@ -351,7 +355,7 @@
   .filter-chip.active {
     background: var(--red-dim);
     border-color: var(--red);
-    color: var(--red);
+    color: var(--red-text);
   }
 
   /* ── CAR GRID ── */
@@ -443,7 +447,7 @@
     align-items: center;
   }
 
-  .car-price { color: var(--gold); font-weight: 500; }
+  .car-price { color: var(--gold-text); font-weight: 500; }
 
   /* ── WISHLIST BADGE ── */
   .wishlist-badge {
@@ -451,7 +455,7 @@
     top: 6px; left: 6px;
     background: var(--gold);
     color: #000;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -844,8 +848,8 @@
   .news-tag {
     display: inline-block;
     background: var(--red-dim);
-    color: var(--red);
-    font-size: 10px;
+    color: var(--red-text);
+    font-size: 11px;
     padding: 3px 8px;
     border-radius: 4px;
     letter-spacing: 1px;
@@ -883,7 +887,7 @@
   .coming-badge {
     background: var(--gold-dim);
     border: 1px solid var(--gold);
-    color: var(--gold);
+    color: var(--gold-text);
     padding: 6px 16px;
     border-radius: 20px;
     font-size: 12px;
@@ -1083,7 +1087,7 @@
   .browser-warning-title {
     font-size: 14px;
     font-weight: 700;
-    color: var(--gold);
+    color: var(--gold-text);
     margin-bottom: 6px;
   }
 
@@ -1114,7 +1118,7 @@
     align-items: center;
     gap: 6px;
     background: none;
-    color: var(--gold);
+    color: var(--gold-text);
     border: 1px solid var(--gold);
     border-radius: 8px;
     padding: 10px 20px;
@@ -1167,8 +1171,8 @@
     cursor: pointer;
   }
 
-  .upgrade-banner-text { flex: 1; font-size: 13px; color: var(--gold); line-height: 1.4; }
-  .upgrade-banner-arrow svg { width: 16px; height: 16px; color: var(--gold); }
+  .upgrade-banner-text { flex: 1; font-size: 13px; color: var(--gold-text); line-height: 1.4; }
+  .upgrade-banner-arrow svg { width: 16px; height: 16px; color: var(--gold-text); }
 
   /* ── PLAN MODAL ── */
   .plan-modal {
@@ -1202,7 +1206,7 @@
 
   .plan-option-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .plan-option-name { font-weight: 700; font-size: 15px; color: var(--text); }
-  .plan-option-price { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--red); letter-spacing: 1px; }
+  .plan-option-price { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--red-text); letter-spacing: 1px; }
   .plan-option-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
 
   .plan-note { font-size: 11px; color: var(--text3); text-align: center; margin-top: 12px; line-height: 1.5; }
@@ -1237,7 +1241,7 @@
 
   .dropdown-item:last-child { border-bottom: none; }
   .dropdown-item:active, .dropdown-item.highlighted { background: var(--bg3); }
-  .dropdown-item mark { background: none; color: var(--red); font-weight: 600; }
+  .dropdown-item mark { background: none; color: var(--red-text); font-weight: 600; }
 
   /* Scrollbar */
   ::-webkit-scrollbar { width: 4px; }
@@ -1278,7 +1282,7 @@
   .rh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
   .rh-stats > div { background: rgba(0,0,0,0.28); border-radius: 12px; padding: 8px 6px; text-align: center; }
   .rh-stats b { display: block; font-size: 15px; }
-  .rh-stats small { font-size: 10px; opacity: 0.75; }
+  .rh-stats small { font-size: 11px; opacity: 0.75; }
   .rh-cta small { display: block; font-size: 11px; font-weight: 600; opacity: 0.75; letter-spacing: 0; margin-top: 3px; }
   .rh-wanted summary { cursor: pointer; margin-bottom: 0; }
   .rh-wanted[open] summary { margin-bottom: 8px; }
@@ -1298,7 +1302,7 @@
   .rh-link-img { width: 52px; height: 52px; border-radius: 10px; overflow: hidden; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
   .rh-link-img img { width: 100%; height: 100%; object-fit: cover; }
   .rh-link-name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rh-link-sub { font-size: 11px; color: var(--gold); margin-top: 2px; }
+  .rh-link-sub { font-size: 11px; color: var(--gold-text); margin-top: 2px; }
   .rh-empty { font-size: 12px; color: var(--text2); line-height: 1.6; }
   .rh-wanted { margin-top: 8px; }
   .rh-wanted-t { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
@@ -1310,15 +1314,15 @@
   .rh-venue.locked { opacity: 0.5; }
   .rh-venue-flag { font-size: 26px; }
   .rh-venue-name { font-size: 12px; font-weight: 800; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rh-venue-kind { font-size: 10px; color: var(--text3); }
-  .rh-venue-lock { position: absolute; top: 4px; right: 5px; font-size: 10px; color: var(--text2); }
-  .rc-own { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 800; background: var(--gold); color: #1a1200; padding: 2px 8px; border-radius: 10px; }
+  .rh-venue-kind { font-size: 11px; color: var(--text3); }
+  .rh-venue-lock { position: absolute; top: 4px; right: 5px; font-size: 11px; color: var(--text2); }
+  .rc-own { position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 800; background: var(--gold); color: #1a1200; padding: 2px 8px; border-radius: 10px; }
   .rc-regions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
   .rc-region { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: 14px; border: 2px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
   .rc-region.sel { border-color: var(--red); background: var(--red-dim); }
   .rc-region-icon { font-size: 26px; }
   .rc-region b { font-size: 14px; }
-  .rc-region small { font-size: 10px; color: var(--text3); }
+  .rc-region small { font-size: 11px; color: var(--text3); }
   .rc-road { margin-top: 12px; border-radius: 16px; padding: 12px; background: linear-gradient(160deg, var(--rg1), var(--rg2)); color: #10151f; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
   .rc-road.locked { filter: grayscale(0.75) brightness(0.62); }
   .rc-road-head { display: flex; gap: 10px; align-items: center; }
@@ -1336,7 +1340,7 @@
   .rc-road-btns { display: flex; gap: 6px; }
   .rc-road-btns .rc-btn-sm { background: #10151f; color: #fff; border-color: #10151f; }
   .rc-road-btns .rc-btn-sm:disabled { opacity: 0.45; }
-  .rc-credit { font-size: 10px; color: var(--text3); line-height: 1.6; margin-top: 18px; text-align: center; }
+  .rc-credit { font-size: 11px; color: var(--text3); line-height: 1.6; margin-top: 18px; text-align: center; }
   /* ── 大獎賽 ── */
   #racer-modal { bottom: 0; padding-bottom: var(--safe-bottom); }
   body.rc-open #bottom-nav { display: none; }
@@ -1357,7 +1361,7 @@
   }
   .rc-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; flex: 1; }
   .rc-title span { color: var(--red); }
-  .rc-chip { font-size: 11px; color: var(--gold); font-weight: 700; background: var(--bg3); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .rc-chip { font-size: 11px; color: var(--gold-text); font-weight: 700; background: var(--bg3); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
   .rc-hub { flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; overflow-y: auto; padding: 14px 14px 100px; -webkit-overflow-scrolling: touch; }
   .rc-start-bar {
     position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 14px;
@@ -1376,7 +1380,7 @@
   .rc-track.locked { filter: grayscale(0.85) brightness(0.55); }
   .rc-track-icon { font-size: 34px; }
   .rc-track-name { font-weight: 800; font-size: 15px; margin-top: 6px; }
-  .rc-track-kind { font-size: 10px; font-weight: 800; margin-top: 2px; opacity: 0.8; letter-spacing: 0; }
+  .rc-track-kind { font-size: 11px; font-weight: 800; margin-top: 2px; opacity: 0.8; letter-spacing: 0; }
   .rc-env-sub { font-size: 12px; font-weight: 700; margin: -4px 0 8px; opacity: 0.85; }
   .rc-track-sub { font-size: 11px; margin-top: 4px; font-weight: 700; opacity: 0.85; line-height: 1.4; }
   .rc-tracks, .rc-cars { position: relative; }
@@ -1405,7 +1409,7 @@
   .rc-car canvas { display: block; width: 100%; height: auto; background: linear-gradient(#323847, #161922); border-radius: 8px; }
   .rc-car-name { font-weight: 700; font-size: 13px; margin-top: 8px; }
   .rc-car-maker { font-size: 11px; color: var(--text3); }
-  .rc-stat { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--text3); margin-top: 4px; }
+  .rc-stat { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text3); margin-top: 4px; }
   .rc-stat span { width: 28px; flex-shrink: 0; }
   .rc-stat em { font-style: normal; color: var(--text2); min-width: 22px; text-align: right; white-space: nowrap; }
   .rc-stat em small { color: #22C55E; font-weight: 700; }
@@ -1423,7 +1427,7 @@
   .rc-rival-st { margin-left: auto; font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--text3); }
   .rc-rival-st.done { color: #22C55E; }
   .rc-result { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; overflow-y: auto; padding: 20px 16px 110px; text-align: center; }
-  .rc-res-rank { font-family: 'Bebas Neue', sans-serif; font-size: 64px; letter-spacing: 3px; color: var(--gold); line-height: 1.1; }
+  .rc-res-rank { font-family: 'Bebas Neue', sans-serif; font-size: 64px; letter-spacing: 3px; color: var(--gold-text); line-height: 1.1; }
   .rc-res-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
   .rc-res-list { text-align: left; margin-top: 16px; }
   .rc-res-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; font-size: 13px; border: 1px solid transparent; }
@@ -1439,12 +1443,12 @@
   .rc-target-title { font-weight: 800; font-size: 14px; }
   .rc-target-sub { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
   .rc-rival.target { border-color: rgba(212,168,67,0.7); background: rgba(212,168,67,0.08); }
-  .rc-rival-st.now { color: var(--gold); }
+  .rc-rival-st.now { color: var(--gold-text); }
   .rc-preview { background: linear-gradient(#323847, #161922); border-radius: 14px; padding: 6px 0; }
   .rc-preview canvas { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
   .rc-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
   .rc-card-title { font-weight: 800; font-size: 15px; margin-bottom: 6px; }
-  .rc-card-title small { font-size: 12px; color: var(--gold); font-weight: 700; }
+  .rc-card-title small { font-size: 12px; color: var(--gold-text); font-weight: 700; }
   .rc-dash-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .rc-dash-chip { font-size: 11px; padding: 4px 9px; border-radius: 20px; background: var(--bg3); border: 1px solid var(--border); color: var(--text3); }
   .rc-dash-chip.on { color: var(--text); border-color: var(--gold); }
@@ -1456,7 +1460,7 @@
   .rc-pips { display: inline-flex; gap: 3px; }
   .rc-pips i { width: 14px; height: 6px; border-radius: 3px; background: var(--border); display: block; }
   .rc-pips i.on { background: var(--gold); }
-  .rc-part-tier { font-size: 12px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+  .rc-part-tier { font-size: 12px; color: var(--gold-text); font-weight: 700; margin-top: 2px; }
   .rc-part-desc, .rc-part-next { font-size: 11px; color: var(--text3); margin-top: 2px; line-height: 1.4; }
   .rc-buy { flex-shrink: 0; min-width: 72px; font-size: 13px; font-weight: 800; padding: 9px 10px; border-radius: 10px; border: none; background: var(--red); color: #fff; cursor: pointer; }
   .rc-buy:disabled { background: var(--bg3); color: var(--text3); cursor: default; }
@@ -1467,7 +1471,7 @@
   .rc-color-row input[type=color] { vertical-align: middle; width: 40px; height: 28px; border: none; background: none; padding: 0; }
   .rc-claim-txt { font-size: 12px; color: var(--text2); line-height: 1.6; }
   .rc-earn { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--bg3); font-size: 14px; }
-  .rc-earn b { color: var(--gold); font-size: 18px; }
+  .rc-earn b { color: var(--gold-text); font-size: 18px; }
   .rc-earn small { display: block; color: var(--text3); font-size: 11px; margin-top: 2px; }
   .rc-miss { margin-top: 12px; font-size: 12px; color: var(--text2); line-height: 1.6; }
   .rc-quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -1476,14 +1480,14 @@
   .rc-env-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .rc-env-grid > div { background: rgba(255,255,255,0.55); border-radius: 10px; padding: 7px 8px; min-width: 0; }
   .rc-env-grid b { display: block; font-size: 13px; }
-  .rc-env-grid small { display: block; font-size: 10px; opacity: 0.8; margin-top: 2px; line-height: 1.4; }
+  .rc-env-grid small { display: block; font-size: 11px; opacity: 0.8; margin-top: 2px; line-height: 1.4; }
   .rc-tire { display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--card); border: 2px solid var(--border); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
   .rc-tire.sel { border-color: var(--red); background: var(--red-dim); }
   .rc-tire-icon { font-size: 28px; }
   .rc-tire-name { font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; }
   .rc-tire-desc { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
-  .rc-rec { font-size: 10px; font-weight: 800; background: var(--gold); color: #1a1200; border-radius: 10px; padding: 1px 7px; letter-spacing: 0; }
-  .rc-quali-time { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 2px; color: var(--gold); line-height: 1.1; }
+  .rc-rec { font-size: 11px; font-weight: 800; background: var(--gold); color: #1a1200; border-radius: 10px; padding: 1px 7px; letter-spacing: 0; }
+  .rc-quali-time { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 2px; color: var(--gold-text); line-height: 1.1; }
   .rc-repair { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 6px; }
   .rc-repair .rc-claim-txt { flex: 1; }
   .rc-dstyles { display: flex; flex-direction: column; gap: 10px; }
@@ -1506,11 +1510,136 @@
   .rc-board-name { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-board-car { font-size: 11px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-board-time { text-align: right; }
-  .rc-board-time b { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--gold); }
-  .rc-board-time small { display: block; font-size: 10px; color: var(--text3); }
+  .rc-board-time b { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--gold-text); }
+  .rc-board-time small { display: block; font-size: 11px; color: var(--text3); }
   .rc-lapbox { margin-top: 10px; font-size: 13px; color: var(--text2); }
-  .rc-lapbox b { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold); letter-spacing: 1px; }
+  .rc-lapbox b { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold-text); letter-spacing: 1px; }
   .rc-lapbox small { display: block; font-size: 11px; color: var(--text3); }
+
+  /* ══ 介面與操作體驗（V3.3）══ */
+  html { touch-action: manipulation; }
+  #racer-stage, #game-wrap { touch-action: none; }   /* 雙手操作時不能被當成雙指縮放 */
+  .rc-home { padding-top: 14px; }
+  #news-detail-img { object-fit: contain; background: #fff; }
+  :focus-visible { outline: 2px solid var(--red-text); outline-offset: 2px; }
+  .search-input:focus-visible { outline: none; }
+  .search-bar:focus-within { border-color: var(--red-text); }
+  /* 欄位小於 16px 時，iPhone 點進去會自動放大畫面 */
+  @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+
+  /* 觸控範圍：外觀不變大，實際可點區域補到約 44px */
+  .icon-btn { width: 40px; height: 40px; position: relative; flex-shrink: 0; }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .icon-btn::after, .detail-back::after, .car-fav-btn::after, .card-act::after { content: ''; position: absolute; inset: -6px; }
+  .detail-back { width: 40px; height: 40px; }
+  .icon-btn.on { background: var(--red-dim); border-color: var(--red-text); color: var(--red-text); }
+  .icon-btn .dot { position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; line-height: 17px; text-align: center; font-weight: 700; }
+  .filter-chip { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .car-fav-btn { width: 32px; height: 32px; color: #fff; font-size: 16px; position: absolute; }
+  .card-act { position: relative; background: none; border: none; color: var(--text3); font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 4px; font-family: inherit; }
+
+  /* 底部導覽：每一格都有文字，圖示不再重複 */
+  .nav-item.active .nav-label { font-weight: 700; }
+  .nav-center { flex-direction: column; justify-content: flex-end; gap: 3px; padding-bottom: 8px; cursor: pointer; }
+  .nav-center .nav-label { color: var(--text3); }
+  .nav-center:has(.active) .nav-label { color: var(--red-text); font-weight: 700; }
+  .nav-center .nav-fab { width: 46px; height: 46px; margin-top: -18px; border: 3px solid var(--bg2); box-sizing: content-box; }
+  .ic-guest { display: none; }
+  body.guest .ic-guest { display: block; } body.guest .ic-user { display: none; }
+
+  /* 統計格可以直接點來篩選 */
+  .stat-chip[onclick] { cursor: pointer; }
+  .stat-chip:has(+ .stat-chip.sel), .stat-chip.sel { transition: border-color .2s; }
+  .stat-chip.sel { border-color: var(--red-text); }
+  .result-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px 4px; font-size: 12px; color: var(--text2); min-height: 20px; }
+  .link-btn { background: none; border: none; color: var(--red-text); font: 600 13px 'Noto Sans TC', sans-serif; cursor: pointer; padding: 8px 4px; }
+  .search-clear { display: none; background: none; border: none; color: var(--text2); font-size: 16px; line-height: 1; cursor: pointer; padding: 6px; margin: -6px -6px -6px 0; }
+  .search-input:not(:placeholder-shown) + .search-clear { display: block; }
+  .car-grid.still .car-card { animation: none; }
+  .car-card-name { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .car-card-meta { font-size: 12px; gap: 6px; }
+  .car-card-meta > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .car-price { flex-shrink: 0; }
+
+  /* 載入中先放骨架，不會整頁空白再跳動 */
+  .skel { background: linear-gradient(100deg, var(--bg3) 40%, var(--border) 50%, var(--bg3) 60%); background-size: 200% 100%; animation: skel 1.3s linear infinite; border-radius: var(--radius); }
+  @keyframes skel { to { background-position: -200% 0; } }
+
+  /* 資訊頁：篩選列黏在標題下方 */
+  .news-tools { position: sticky; top: calc(66px + env(safe-area-inset-top, 0px)); z-index: 9; background: var(--bg); padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .news-tools .filter-row { padding: 4px 16px; min-height: 0; }
+  .news-card-img { height: 180px; }
+  .news-card-img img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+
+  /* 表單 */
+  .form-label { font-size: 13px; letter-spacing: 0.5px; text-transform: none; }
+  .form-label .req { color: var(--red-text); font-weight: 700; margin-left: 2px; }
+  .form-input[aria-invalid="true"] { border-color: var(--red-text); }
+  .form-err { font-size: 12px; color: var(--red-text); }
+  .photo-picker { aspect-ratio: 16/9; }
+  .photo-picker:has(img) { aspect-ratio: 4/3; }
+  .photo-picker-text { text-align: center; line-height: 1.6; }
+  .toggle-row { cursor: pointer; min-height: 56px; }
+  .toggle { width: 50px; height: 28px; border-radius: 14px; }
+  .toggle::after { width: 22px; height: 22px; }
+  .toggle.on::after { transform: translateX(22px); }
+  #screen-upload .btn-submit, #edit-modal .upload-form .btn-submit { position: sticky; bottom: 12px; z-index: 5; box-shadow: 0 0 20px 10px var(--bg); }
+  #edit-modal .upload-form .btn-submit { bottom: 12px; }
+  .detail-actions { position: sticky; bottom: 0; background: var(--bg); z-index: 3; padding: 12px 20px; }
+  .btn-detail { min-height: 44px; font-family: 'Noto Sans TC', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0; }
+  .btn-detail.danger { color: var(--red-text); }
+  .btn-detail.on { border-color: var(--gold-text); color: var(--gold-text); background: var(--gold-dim); }
+
+  /* 提示與確認 */
+  .toast { white-space: normal; width: max-content; max-width: min(420px, calc(100vw - 32px)); text-align: center; line-height: 1.5; font-size: 14px; pointer-events: none; }
+  #confirm-modal { z-index: 400; background: rgba(0,0,0,0.65); padding: 16px; }
+  .confirm-card { width: 100%; max-width: 360px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 18px; padding: 22px 20px 16px; animation: fadeInUp 0.2s ease both; }
+  .confirm-title { font-size: 17px; font-weight: 700; line-height: 1.45; }
+  .confirm-body { font-size: 14px; color: var(--text2); line-height: 1.6; margin-top: 6px; }
+  .confirm-btns { display: flex; gap: 10px; margin-top: 18px; }
+  .confirm-btns button { flex: 1; min-height: 46px; border-radius: 12px; font: 700 15px 'Noto Sans TC', sans-serif; cursor: pointer; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); }
+  .confirm-btns .go { background: var(--red); border-color: var(--red); color: #fff; }
+  .login-perks { list-style: none; text-align: left; font-size: 14px; color: var(--text2); line-height: 1.5; display: grid; gap: 8px; margin: 0 auto 22px; width: fit-content; }
+
+  /* 平板以上：卡片依寬度自動排欄，不再是兩張巨大的卡 */
+  @media (min-width: 640px) and (min-height: 561px) {
+    .car-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+    .news-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+    .news-list > .empty-state { grid-column: 1 / -1; }
+  }
+  /* 桌機：導覽列移到左側，內容置中並限制寬度 */
+  @media (min-width: 900px) and (min-height: 561px) {
+    :root { --nav-h: 0px; --rail-w: 92px; }
+    #app { padding-left: var(--rail-w); }
+    #bottom-nav { top: 0; right: auto; width: var(--rail-w); height: auto; flex-direction: column; justify-content: center; gap: 10px; border-top: none; border-right: 1px solid var(--border); }
+    .nav-item, .nav-center { flex: 0 0 auto; min-height: 68px; justify-content: center; }
+    .nav-item:hover, .nav-center:hover .nav-label { color: var(--text); }
+    .nav-item.active:hover { color: var(--red-text); }
+    .nav-center { padding: 6px 0; } .nav-center .nav-fab { margin-top: 0; }
+    .nav-label { font-size: 13px; }
+    .screen { --pad: max(24px, calc((100vw - var(--rail-w) - 1160px) / 2)); padding-left: var(--pad); padding-right: var(--pad); }
+    .screen .page-header { margin: 0 calc(-1 * var(--pad)); padding-left: calc(var(--pad) + 16px); padding-right: calc(var(--pad) + 16px); }
+    .rc-home { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+    .rc-home > * { min-width: 0; }
+    .settings-list, .user-info, .plan-card { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
+    .settings-list { padding-left: 0; padding-right: 0; }
+    .detail-modal { left: var(--rail-w); bottom: 0; }
+    #racer-modal.detail-modal, #game-modal.detail-modal { left: 0; }
+    #detail-modal, #news-detail-modal, #showroom-detail-modal { flex-direction: row; flex-wrap: wrap; align-content: flex-start; padding: 0 max(24px, calc((100vw - var(--rail-w) - 1080px) / 2)); }
+    #detail-modal > .detail-img, #news-detail-modal > .detail-img, #showroom-detail-modal > .detail-img { flex: 0 0 48%; width: 48%; margin-top: 76px; border-radius: 16px; overflow: visible; }
+    .detail-img > img { border-radius: 16px; }
+    .detail-modal .detail-back { top: -56px; left: 0; }
+    #detail-modal > .detail-content, #news-detail-modal > .detail-content, #showroom-detail-modal > .detail-content { flex: 1; min-width: 0; padding: 76px 0 40px 36px; }
+    .detail-actions { flex: 0 0 100%; }
+    .upload-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px 28px; align-items: start; width: 100%; max-width: 1000px; margin: 0 auto; }
+    .upload-form > * { grid-column: 2; }
+    .upload-form > .photo-picker { grid-column: 1; grid-row: 1 / span 30; position: sticky; top: 88px; aspect-ratio: 4/3; }
+    .car-card:hover, .news-card:hover { border-color: var(--text3); }
+    .toast { bottom: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
 
   /* ── 橫向（手機橫放）：底部導覽列變成左側直立導覽列，所有畫面自適應 ── */
   @media (orientation: landscape) and (max-height: 560px) {
@@ -1518,10 +1647,15 @@
     #app { padding-left: var(--rail-w); }
     #bottom-nav { top: 0; bottom: 0; left: 0; right: auto; width: var(--rail-w); height: auto; flex-direction: column; border-top: none; border-right: 1px solid var(--border); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
     .nav-item { padding: 2px 2px; gap: 1px; min-height: 0; }
-    .nav-item svg { width: 20px; height: 20px; } .nav-label { font-size: 9px; letter-spacing: 0; }
+    .nav-item svg { width: 20px; height: 20px; } .nav-label { font-size: 11px; letter-spacing: 0; }
     .nav-fab { width: 42px; height: 42px; } .nav-fab svg { width: 22px; height: 22px; }
     .screen { padding-bottom: 14px; padding-right: var(--safe-r); }
     .page-header { padding: 10px 16px 8px; }
+    .news-tools { position: static; }
+    .news-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; } .news-list > .empty-state { grid-column: 1 / -1; } .news-card-img { height: 140px; }
+    #detail-modal.open { display: grid !important; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    #detail-modal > .detail-img { grid-row: 1 / 3; width: 100% !important; } #detail-modal > .detail-actions { padding: 8px 16px; }
+    .nav-center { padding-bottom: 0; justify-content: center; } .nav-center .nav-fab { width: 36px; height: 36px; margin-top: 0; }
     .detail-modal { left: var(--rail-w); bottom: 0; }
     #racer-modal.detail-modal, #game-modal.detail-modal { left: 0; }
     .toast { bottom: 12px; }
@@ -1564,13 +1698,13 @@
 <div id="app" style="display:none">
 
   <!-- LOGIN MODAL（訪客模式，不擋主畫面）-->
-  <div class="modal-overlay" id="login-modal" onclick="if(event.target===this)closeLoginModal()">
+  <div class="modal-overlay" id="login-modal" onclick="if(event.target===this)dismissLogin()">
     <div style="width:100%;max-width:380px;padding:0 20px">
       <div style="background:var(--bg2);border:1px solid var(--border2);border-top:3px solid var(--red);border-radius:var(--radius);padding:32px 24px;text-align:center">
-        <div class="login-bg" style="position:absolute;inset:0;pointer-events:none;border-radius:var(--radius)"></div>
-        <div style="font-size:40px;margin-bottom:8px">🏎️</div>
+                <div style="font-size:40px;margin-bottom:8px">🏎️</div>
         <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:4px;margin-bottom:4px">TOMICA<span style="color:var(--red)">GO</span></div>
-        <div style="font-size:12px;color:var(--text2);letter-spacing:2px;margin-bottom:24px">登入以使用完整功能</div>
+        <div id="login-why" style="font-size:16px;font-weight:700;margin:6px 0 16px">登入以使用完整功能</div>
+        <ul class="login-perks"><li>🚗 記錄收藏與願望清單，換手機也不會不見</li><li>🏁 收藏同款 Tomica，解鎖遊戲裡的賽車</li><li>💬 在展示廳按讚、留言、分享收藏</li></ul>
 
         <div class="browser-warning" id="browser-warning" style="margin-bottom:16px">
           <div class="browser-warning-title">⚠️ 請使用 Chrome 瀏覽器</div>
@@ -1590,7 +1724,7 @@
           </svg>
           用 Google 帳號登入
         </button>
-        <button onclick="closeLoginModal()" style="background:none;border:none;color:var(--text3);font-size:13px;margin-top:12px;cursor:pointer;font-family:'Noto Sans TC',sans-serif">以訪客身份繼續瀏覽</button>
+        <button onclick="dismissLogin()" style="background:none;border:none;color:var(--text2);font-size:14px;margin-top:8px;padding:12px;cursor:pointer;font-family:'Noto Sans TC',sans-serif">以訪客身份繼續瀏覽</button>
       </div>
     </div>
   </div>
@@ -1608,24 +1742,23 @@
           </div>
         </div>
       </div>
-      <!-- 搜尋列 -->
-      <div class="search-bar" style="margin:8px 16px 4px">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input class="search-input" type="text" id="news-search" placeholder="搜尋商品名稱..." oninput="filterNews()">
+      <div class="news-tools">
+        <div class="search-bar" style="margin:8px 16px 4px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input class="search-input" type="text" id="news-search" placeholder="搜尋商品名稱..." aria-label="搜尋商品名稱" enterkeyhint="search" oninput="filterNews()">
+          <button class="search-clear" onclick="clearSearch('news-search')" aria-label="清除搜尋">✕</button>
+        </div>
+        <div class="filter-row" id="news-month-filters" role="group" aria-label="月份">
+          <div class="filter-chip active" data-month="all" onclick="setNewsMonth(this,'all')">全部月份</div>
+        </div>
+        <div class="filter-row" role="group" aria-label="類型">
+          <div class="filter-chip active" data-ntag="all" onclick="setNewsTag(this,'all')">全部類型</div>
+          <div class="filter-chip" data-ntag="新品" onclick="setNewsTag(this,'新品')">🚗 新品</div>
+          <div class="filter-chip" data-ntag="聯名" onclick="setNewsTag(this,'聯名')">🤝 聯名</div>
+          <div class="filter-chip" data-ntag="限定" onclick="setNewsTag(this,'限定')">⭐ 限定</div>
+        </div>
       </div>
-      <!-- 月份篩選 -->
-      <div style="padding:4px 16px 2px;font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase">月份</div>
-      <div class="filter-row" id="news-month-filters" style="padding:4px 16px 4px">
-        <div class="filter-chip active" data-month="all" onclick="setNewsMonth(this,'all')">全部</div>
-      </div>
-      <!-- 類型篩選 -->
-      <div style="padding:2px 16px 2px;font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase">類型</div>
-      <div class="filter-row" style="padding:4px 16px 8px">
-        <div class="filter-chip active" data-ntag="all" onclick="setNewsTag(this,'all')">全部</div>
-        <div class="filter-chip" data-ntag="新品" onclick="setNewsTag(this,'新品')">🚗 新品</div>
-        <div class="filter-chip" data-ntag="聯名" onclick="setNewsTag(this,'聯名')">🤝 聯名</div>
-        <div class="filter-chip" data-ntag="限定" onclick="setNewsTag(this,'限定')">⭐ 限定</div>
-      </div>
+      <div class="result-line" id="news-count" style="padding-top:8px"></div>
       <div class="news-list" id="news-list"></div>
     </div>
 
@@ -1635,9 +1768,9 @@
         <div class="page-title">展示<span>廳</span></div>
         <div class="header-actions">
           <div class="icon-btn" onclick="toggleShowroomView()" id="showroom-view-btn" title="排行榜">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a3 3 0 0 0 3.5 4M17 6h3a3 3 0 0 1-3.5 4M12 14v4M8 21h8M9.5 18h5"/></svg>
           </div>
-          <div class="icon-btn" onclick="toggleShowroomFilter()">
+          <div class="icon-btn" onclick="toggleShowroomFilter()" id="showroom-filter-btn" title="篩選">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
           </div>
         </div>
@@ -1693,10 +1826,10 @@
           <div class="icon-btn add-car-btn" onclick="goTo('upload')" title="新增車輛">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           </div>
-          <div class="icon-btn" onclick="toggleMultiSelect()" title="多選">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <div class="icon-btn" onclick="toggleMultiSelect()" title="多選" id="multi-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7.5 4.5M3 13l1.5 1.5 3-3M3 20l1.5 1.5 3-3M12 6h9M12 13h9M12 20h9"/></svg>
           </div>
-          <div class="icon-btn" onclick="toggleAdvFilter()" title="進階篩選">
+          <div class="icon-btn" onclick="toggleAdvFilter()" title="篩選與排序" id="adv-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
           </div>
           <div class="icon-btn" onclick="toggleTheme()" title="切換主題">
@@ -1722,25 +1855,25 @@
       <div id="adv-filter-panel" style="display:none;padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <div>
-            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">廠牌</div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">廠牌</div>
             <select id="filter-brand" class="form-input" style="padding:8px;font-size:13px" onchange="renderGarage()">
               <option value="">全部廠牌</option>
             </select>
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">車型</div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">車型</div>
             <select id="filter-cartype" class="form-input" style="padding:8px;font-size:13px" onchange="renderGarage()">
               <option value="">全部車型</option>
             </select>
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">系列</div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">系列</div>
             <select id="filter-series" class="form-input" style="padding:8px;font-size:13px" onchange="renderGarage()">
               <option value="">全部系列</option>
             </select>
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">排序</div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">排序</div>
             <select id="sort-garage" class="form-input" style="padding:8px;font-size:13px" onchange="renderGarage()">
               <option value="newest">最新加入</option>
               <option value="oldest">最早加入</option>
@@ -1756,16 +1889,16 @@
       </div>
 
       <div class="stats-row">
-        <div class="stat-chip">
+        <div class="stat-chip" onclick="setFilter(null,'owned')" data-stat="owned">
           <div class="stat-chip-val" id="stat-total">0</div>
           <div class="stat-chip-label">收藏台數</div>
         </div>
-        <div class="stat-chip">
-          <div class="stat-chip-val" id="stat-wish" style="color:var(--gold)">0</div>
+        <div class="stat-chip" onclick="setFilter(null,'wishlist')" data-stat="wishlist">
+          <div class="stat-chip-val" id="stat-wish" style="color:var(--gold-text)">0</div>
           <div class="stat-chip-label">願望清單</div>
         </div>
         <div class="stat-chip">
-          <div class="stat-chip-val" id="stat-value" style="font-size:16px">¥0</div>
+          <div class="stat-chip-val" id="stat-value" style="font-size:16px">NT$0</div>
           <div class="stat-chip-label">總價值</div>
         </div>
       </div>
@@ -1778,7 +1911,8 @@
 
       <div class="search-bar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input class="search-input" type="text" placeholder="搜尋車名或編號..." id="garage-search" oninput="renderGarage()">
+        <input class="search-input" type="text" placeholder="搜尋車名、編號或廠牌" id="garage-search" aria-label="搜尋車名、編號或廠牌" enterkeyhint="search" oninput="renderGarage()">
+        <button class="search-clear" onclick="clearSearch('garage-search')" aria-label="清除搜尋">✕</button>
       </div>
 
       <div class="filter-row">
@@ -1788,6 +1922,7 @@
         <div class="filter-chip" data-filter="fav" onclick="setFilter(this,'fav')">⭐ 最愛</div>
       </div>
 
+      <div class="result-line" id="garage-count" style="display:none"></div>
       <div class="car-grid" id="car-grid"></div>
     </div>
 
@@ -1800,7 +1935,7 @@
       <div class="upload-form">
         <div class="photo-picker" id="photo-picker" onclick="triggerPhotoInput()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-          <div class="photo-picker-text">點擊上傳照片</div>
+          <div class="photo-picker-text">加一張照片<br><span style="font-size:12px">可以先略過，之後再補</span></div>
         </div>
         <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
 
@@ -1834,7 +1969,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">車名 *</label>
+          <label class="form-label">車名<span class="req" aria-hidden="true">＊必填</span></label>
           <input class="form-input" type="text" id="f-name" placeholder="Corolla">
         </div>
 
@@ -1859,7 +1994,7 @@
 
         <div class="form-group">
           <label class="form-label">購入價格（台幣）</label>
-          <input class="form-input" type="number" id="f-price" placeholder="150" min="0">
+          <input class="form-input" type="number" id="f-price" placeholder="150" min="0" inputmode="numeric">
         </div>
 
         <div class="form-group">
@@ -2106,26 +2241,37 @@
         <span class="nav-label">資訊</span>
       </button>
       <button class="nav-item" id="nav-wiki" onclick="goTo('wiki')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="9" y="12" width="6" height="10"/><circle cx="12" cy="7" r="1"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7.5 5 3h14l2 4.5"/><path d="M3 7.5h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M4.5 11v10h15V11"/><path d="M9.5 21v-5.5h5V21"/></svg>
         <span class="nav-label">展示廳</span>
       </button>
-      <div class="nav-center">
-        <button class="nav-fab active" id="nav-games" onclick="goTo('games')">
+      <div class="nav-center" onclick="if(event.target.closest('button')===null)goTo('games')" data-kb="1">
+        <button class="nav-fab active" id="nav-games" onclick="goTo('games')" aria-label="賽車">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h16l-3 4 3 4H4"/><path d="M8 4v8M12 4v8M16 4v8" opacity=".55"/></svg>
         </button>
+        <span class="nav-label" aria-hidden="true">賽車</span>
       </div>
       <button class="nav-item" id="nav-garage" onclick="requireLogin('garage')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2a1 1 0 0 0 1-1v-3a2 2 0 0 0-1.5-1.9L16 10l-2.2-2.3A2.5 2.5 0 0 0 12 7H5a1.5 1.5 0 0 0-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4a1 1 0 0 0 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
         <span class="nav-label">車庫</span>
       </button>
       <button class="nav-item" id="nav-settings" onclick="requireLogin('settings')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="ic-guest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <svg class="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         <span class="nav-label" id="nav-settings-label">設定</span>
       </button>
     </nav>
 
   </div><!-- /main-app -->
 </div><!-- /app -->
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal" onclick="if(event.target===this)closeConfirm(false)">
+  <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <div class="confirm-title" id="confirm-title"></div>
+    <div class="confirm-body" id="confirm-body"></div>
+    <div class="confirm-btns"><button id="confirm-cancel" onclick="closeConfirm(false)">取消</button><button id="confirm-ok" class="go" onclick="closeConfirm(true)">確定</button></div>
+  </div>
+</div>
 
 <!-- CROP MODAL -->
 <div class="modal-overlay" id="crop-modal">
@@ -2165,7 +2311,7 @@
     </div>
   </div>
   <div class="detail-actions">
-    <button class="btn-detail" onclick="toggleFav(currentCarId)">⭐ 最愛</button>
+    <button class="btn-detail" id="detail-fav-btn" onclick="toggleFav(currentCarId)">☆ 加入最愛</button>
     <button class="btn-detail" onclick="editCar(currentCarId)">✏️ 編輯</button>
     <button class="btn-detail danger" onclick="deleteCar(currentCarId)">🗑️ 刪除</button>
   </div>
@@ -2258,11 +2404,11 @@
 </div>
 
 <!-- GAME MODAL -->
-<div class="detail-modal" id="game-modal" style="background:#0a0a0a;overflow:hidden">
+<div class="detail-modal" id="game-modal" data-theme="dark" style="background:#0a0a0a;color:var(--text);overflow:hidden">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;flex-shrink:0">
     <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px">TOMICA<span style="color:var(--red)"> 飆速</span></div>
     <div style="display:flex;align-items:center;gap:10px">
-      <div style="font-size:12px;color:var(--text3)">最高分 <span id="game-best-label" style="color:var(--gold);font-weight:700">0</span></div>
+      <div style="font-size:12px;color:var(--text3)">最高分 <span id="game-best-label" style="color:var(--gold-text);font-weight:700">0</span></div>
       <div class="icon-btn" onclick="closeGame()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </div>
@@ -2345,7 +2491,7 @@
   <div style="width:100%;max-width:480px;padding:0 0 var(--safe-bottom,0) 0;position:absolute;bottom:0">
     <div class="plan-modal">
       <div class="plan-modal-title">升級方案</div>
-      <div id="plan-modal-current-status" style="display:none;font-size:12px;color:var(--gold);margin:-8px 0 16px"></div>
+      <div id="plan-modal-current-status" style="display:none;font-size:12px;color:var(--gold-text);margin:-8px 0 16px"></div>
       <div class="plan-option" id="plan-option-free">
         <div class="plan-option-header">
           <div class="plan-option-name">🆓 免費方案</div>
@@ -2508,7 +2654,7 @@
     </div>
 
     <div class="form-group">
-      <label class="form-label">車名 *</label>
+      <label class="form-label">車名<span class="req" aria-hidden="true">＊必填</span></label>
       <input class="form-input" type="text" id="e-name" placeholder="Corolla">
     </div>
 
@@ -2533,7 +2679,7 @@
 
     <div class="form-group">
       <label class="form-label">購入價格（台幣）</label>
-      <input class="form-input" type="number" id="e-price" placeholder="150" min="0">
+      <input class="form-input" type="number" id="e-price" placeholder="150" min="0" inputmode="numeric">
     </div>
 
     <div class="form-group">
@@ -2562,7 +2708,7 @@
 </div>
 
 <!-- TOAST -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- FIREBASE + APP JS -->
 <script type="module">
@@ -2698,10 +2844,15 @@ window.signInWithGoogle = async () => {
   }
 };
 
-window.openLoginModal = () => {
+let pendingScreen = null;   // 登入後要接著打開的頁面
+const LOGIN_WHY = { garage: '登入後就能建立你的車庫', upload: '登入後就能新增車輛', settings: '登入 TomicaGo' };
+window.openLoginModal = (why, screen = null) => {
+  pendingScreen = screen;
+  document.getElementById('login-why').textContent = typeof why === 'string' ? why : '登入以使用完整功能';
   document.getElementById('login-modal').classList.add('open');
 };
 
+window.dismissLogin = () => { pendingScreen = null; closeLoginModal(); };
 window.closeLoginModal = () => {
   document.getElementById('login-modal').classList.remove('open');
 };
@@ -2710,12 +2861,12 @@ window.requireLogin = (screen) => {
   if (currentUser) {
     goTo(screen);
   } else {
-    openLoginModal();
+    openLoginModal(LOGIN_WHY[screen], screen === 'settings' ? null : screen);
   }
 };
 
 window.signOut = async () => {
-  if (!confirm('確定要登出嗎？')) return;
+  if (!await askConfirm({ title: '要登出嗎？', body: '收藏資料都在雲端，下次登入就會回來。', ok: '登出' })) return;
   await fbSignOut(auth);
 };
 
@@ -2746,6 +2897,9 @@ onAuthStateChanged(auth, async user => {
 
     // 更新導覽設定按鈕
     document.getElementById('nav-settings-label').textContent = '設定';
+    document.body.classList.remove('guest');
+    renderGarage();
+    if (pendingScreen) { goTo(pendingScreen); pendingScreen = null; }
 
     // user info in settings
     document.getElementById('settings-user-name').textContent = user.displayName || '使用者';
@@ -2784,6 +2938,7 @@ onAuthStateChanged(auth, async user => {
     currentUser = null;
     // 訪客模式：導覽設定按鈕改為登入
     document.getElementById('nav-settings-label').textContent = '登入';
+    document.body.classList.add('guest');
     resetUserState();
   }
 
@@ -2836,16 +2991,22 @@ function loadUserPlan() {
 
 // ── LOAD CARS ──
 let carsUnsub = null;
+let carsReady = false;   // 收藏是否已經從雲端抓回來
 
 function loadCars() {
   if (carsUnsub) carsUnsub();
   const q = query(collection(db, 'users', currentUser.uid, 'cars'), orderBy('addedAt', 'desc'));
   carsUnsub = onSnapshot(q, snap => {
     cars = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    carsReady = true;
     if (typeof updateGameMenuMeta === 'function') updateGameMenuMeta();
     renderGarage();
     updateStats();
     updatePlanCard();
+  }, err => {
+    console.warn('收藏載入失敗', err);
+    carsReady = true;
+    showToast('收藏載入失敗，請確認網路後重新整理');
   });
 }
 
@@ -2854,7 +3015,7 @@ function resetUserState() {
   if (carsUnsub) { carsUnsub(); carsUnsub = null; }
   if (userPlanUnsub) { userPlanUnsub(); userPlanUnsub = null; }
 
-  cars = [];
+  cars = []; carsReady = false;
   currentUserPlan = 'free';
   currentUserPlanExpiry = null;
   selectedCars.clear();
@@ -2884,34 +3045,42 @@ function resetUserState() {
 window.renderGarage = () => {
   const list = getFilteredCars();
   const grid = document.getElementById('car-grid');
+  if (currentUser && !carsReady && !cars.length) { grid.innerHTML = skeletonCards(6, 210); return; }
+
+  const advN = ['filter-brand', 'filter-cartype', 'filter-series'].filter(id => document.getElementById(id)?.value).length;
+  const narrowed = !!document.getElementById('garage-search')?.value || advN > 0;
+  document.querySelector('#adv-btn .dot')?.remove();
+  if (advN) document.getElementById('adv-btn').insertAdjacentHTML('beforeend', `<span class="dot">${advN}</span>`);
+  const countEl = document.getElementById('garage-count');
+  countEl.style.display = narrowed && list.length ? '' : 'none';
+  countEl.innerHTML = narrowed ? `<span>找到 ${list.length} 台</span><button class="link-btn" onclick="clearGarageFilters()">清除條件</button>` : '';
+  grid.classList.toggle('still', !!grid.querySelector('.car-card'));   // 只有第一次出現時播進場動畫，搜尋時不要一直閃
 
   if (list.length === 0) {
-    grid.innerHTML = `
-      <div class="empty-state" style="grid-column:1/-1">
-        <div class="empty-icon">🚗</div>
-        <div class="empty-title">${document.getElementById('garage-search')?.value ? '找不到符合的車' : currentFilter === 'fav' ? '還沒有最愛' : '車庫是空的'}</div>
-        <div class="empty-sub">${document.getElementById('garage-search')?.value ? '' : '點右上角紅色「＋」新增第一台車'}</div>
-        ${document.getElementById('garage-search')?.value || currentFilter !== 'all' ? '' : `<button class="btn-submit" style="margin-top:16px;max-width:220px" onclick="goTo('upload')">＋ 新增第一台車</button>`}
-      </div>`;
+    const [title, sub, btn] = narrowed ? ['找不到符合的車', '換個關鍵字，或清除篩選條件', `<button class="link-btn" onclick="clearGarageFilters()">清除條件</button>`]
+      : currentFilter === 'fav' ? ['還沒有最愛', '點車卡右上角的 ☆ 就能加入最愛', '']
+      : currentFilter === 'wishlist' ? ['願望清單是空的', '新增車輛時打開「加入願望清單」，上市時可以收到通知', `<button class="btn-submit" style="margin-top:8px;padding:12px 24px" onclick="goTo('upload')">＋ 新增願望</button>`]
+      : ['車庫還是空的', '把第一台 Tomica 停進來吧，只要填車名就能儲存', `<button class="btn-submit" style="margin-top:8px;padding:12px 24px" onclick="goTo('upload')">＋ 新增第一台車</button>`];
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🚗</div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div>${btn}</div>`;
     return;
   }
 
   grid.innerHTML = list.map((car, i) => {
     const isSelected = selectedCars.has(car.id);
     return `
-    <div class="car-card ${car.status}" style="animation-delay:${i * 0.04}s${isSelected?';border-color:var(--red);background:var(--red-dim)':''}" onclick="${multiSelectMode ? `toggleCarSelect('${car.id}')` : `openDetail('${car.id}')`}">
+    <div class="car-card ${car.status}" style="animation-delay:${Math.min(i, 8) * 0.03}s${isSelected?';border-color:var(--red);background:var(--red-dim)':''}" onclick="${multiSelectMode ? `toggleCarSelect('${car.id}')` : `openDetail('${car.id}')`}">
       ${multiSelectMode ? `<div style="position:absolute;top:8px;left:8px;width:22px;height:22px;border-radius:50%;background:${isSelected?'var(--red)':'rgba(0,0,0,0.5)'};border:2px solid ${isSelected?'var(--red)':'rgba(255,255,255,0.7)'};display:flex;align-items:center;justify-content:center;z-index:3">${isSelected?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>` : ''}
       <div class="car-card-img">
         ${car.photoUrl ? `<img src="${car.photoUrl}" alt="${escapeHtml(car.name)}" loading="lazy">` : `<span>🚗</span>`}
-        ${car.status === 'wishlist' ? '<div class="wishlist-badge">願望</div>' : ''}
+        ${car.status === 'wishlist' && !multiSelectMode ? '<div class="wishlist-badge">願望</div>' : ''}
         ${car.number ? `<div class="car-num-badge">${escapeHtml(car.number)}</div>` : ''}
-        ${!multiSelectMode ? `<button class="car-fav-btn" onclick="event.stopPropagation();toggleFav('${car.id}')">${car.favorite ? '⭐' : '☆'}</button>` : ''}
+        ${!multiSelectMode ? `<button class="car-fav-btn" aria-label="${car.favorite ? '取消最愛' : '加入最愛'}" onclick="event.stopPropagation();toggleFav('${car.id}')">${car.favorite ? '⭐' : '☆'}</button>` : ''}
       </div>
       <div class="car-card-info">
         <div class="car-card-name">${escapeHtml(car.name)}</div>
         <div class="car-card-meta">
           <span>${escapeHtml(car.brand || car.year || '')}</span>
-          ${car.price ? `<span class="car-price">¥${Number(car.price).toLocaleString()}</span>` : ''}
+          ${car.price ? `<span class="car-price">NT$${Number(car.price).toLocaleString()}</span>` : ''}
         </div>
       </div>
     </div>`;
@@ -2927,10 +3096,12 @@ window.toggleCarSelect = (id) => {
 
 window.setFilter = (el, filter) => {
   currentFilter = filter;
-  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
+  // 只動車庫自己的篩選鈕（資訊頁和展示廳也用同一種樣式，不能一起清掉）
+  document.querySelectorAll('[data-filter]').forEach(c => c.classList.toggle('active', c.dataset.filter === filter));
+  document.querySelectorAll('[data-stat]').forEach(c => c.classList.toggle('sel', c.dataset.stat === filter));
   renderGarage();
 };
+window.clearGarageFilters = () => { document.getElementById('garage-search').value = ''; clearAdvFilter(); setFilter(null, 'all'); };
 
 // ── STATS ──
 function updateStats() {
@@ -2939,9 +3110,9 @@ function updateStats() {
   const val = owned.reduce((s, c) => s + (Number(c.price) || 0), 0);
   document.getElementById('stat-total').textContent = owned.length;
   document.getElementById('stat-wish').textContent = wish.length;
-  document.getElementById('stat-value').textContent = val >= 10000
-    ? '¥' + (val/1000).toFixed(0) + 'K'
-    : '¥' + val.toLocaleString();
+  document.getElementById('stat-value').textContent = val >= 100000
+    ? 'NT$' + (val / 10000).toFixed(1).replace(/\.0$/, '') + '萬'
+    : 'NT$' + val.toLocaleString();
 }
 
 function updatePlanCard() {
@@ -3003,9 +3174,8 @@ window.openDetail = (id) => {
   if (car.cartype) rows.push(['車型', car.cartype]);
   if (car.series) rows.push(['系列', car.series]);
   if (car.release) rows.push(['發行年月', car.release]);
-  if (car.price) rows.push(['購入價格', `¥${Number(car.price).toLocaleString()}`]);
+  if (car.price) rows.push(['購入價格', `NT$${Number(car.price).toLocaleString()}`]);
   rows.push(['狀態', car.status === 'owned' ? '✅ 已收藏' : '⭐ 願望清單']);
-  rows.push(['最愛', car.favorite ? '⭐ 是' : '否']);
   const d = new Date(car.addedAt);
   rows.push(['加入日期', `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`]);
 
@@ -3014,6 +3184,8 @@ window.openDetail = (id) => {
       <span class="detail-row-label">${l}</span>
       <span class="detail-row-val">${escapeHtml(v)}</span>
     </div>`).join('');
+
+  setDetailFav(car.favorite);
 
   const noteWrap = document.getElementById('detail-note-wrap');
   if (car.note) {
@@ -3026,6 +3198,11 @@ window.openDetail = (id) => {
   requestAnimationFrame(() => modal.classList.add('open'));
 };
 
+function setDetailFav(on) {
+  const b = document.getElementById('detail-fav-btn');
+  b.classList.toggle('on', !!on); b.textContent = on ? '⭐ 已加最愛' : '☆ 加入最愛'; b.setAttribute('aria-pressed', !!on);
+}
+
 window.closeDetail = () => {
   const modal = document.getElementById('detail-modal');
   modal.classList.remove('open');
@@ -3035,13 +3212,20 @@ window.closeDetail = () => {
 window.toggleFav = async (id) => {
   const car = cars.find(c => c.id === id);
   if (!car) return;
-  await updateDoc(doc(db, 'users', currentUser.uid, 'cars', id), { favorite: !car.favorite });
-  showToast(car.favorite ? '已取消最愛' : '⭐ 已加入最愛');
+  const next = !car.favorite;
+  if (window.currentCarId === id) setDetailFav(next);   // 先反應，失敗再改回來
+  try {
+    await updateDoc(doc(db, 'users', currentUser.uid, 'cars', id), { favorite: next });
+    showToast(next ? '⭐ 已加入最愛' : '已取消最愛');
+  } catch (e) {
+    if (window.currentCarId === id) setDetailFav(!next);
+    showToast('沒有存成功，請確認網路後再試');
+  }
 };
 
 window.deleteCar = async (id) => {
-  if (!confirm('確定要刪除這台車嗎？')) return;
   const car = cars.find(c => c.id === id);
+  if (!await askConfirm({ title: `刪除「${car?.name || '這台車'}」？`, body: '照片和資料會一起刪除，無法復原。', ok: '刪除' })) return;
   if (car?.photoPath) {
     try { await deleteObject(ref(storage, car.photoPath)); } catch(e) {}
   }
@@ -3466,7 +3650,12 @@ async function checkCarLimit() {
 // ── SUBMIT CAR ──
 window.submitCar = async () => {
   const name = document.getElementById('f-name').value.trim();
-  if (!name) { showToast('請輸入車名'); return; }
+  if (!name) {
+    const f = document.getElementById('f-name');
+    f.setAttribute('aria-invalid', 'true'); f.focus(); f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    f.addEventListener('input', () => f.removeAttribute('aria-invalid'), { once: true });
+    showToast('還差車名，填好就能儲存'); return;
+  }
 
   const isWishlist = document.getElementById('toggle-wishlist').classList.contains('on');
   if (!isWishlist) {
@@ -3519,7 +3708,7 @@ window.submitCar = async () => {
     document.getElementById('toggle-wishlist').classList.remove('on');
     document.getElementById('photo-picker').innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-      <div class="photo-picker-text">點擊上傳照片</div>`;
+      <div class="photo-picker-text">加一張照片<br><span style="font-size:12px">可以先略過，之後再補</span></div>`;
     croppedDataUrl = null;
 
     showToast(isWishlist ? '⭐ 已加入願望清單' : '🚗 已加入車庫！');
@@ -3715,7 +3904,7 @@ async function applyNewsReaction(nid, type, prev) {
 }
 
 window.toggleNewsReaction = async (type) => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   try {
     currentNewsReaction = await applyNewsReaction(currentNewsId, type, currentNewsReaction);
     newsReactionCache[currentNewsId] = currentNewsReaction;
@@ -3728,7 +3917,7 @@ window.toggleNewsReaction = async (type) => {
 // 列表卡片上的快速按讚（不用點進詳細頁）
 window.quickToggleNewsLike = async (evt, index) => {
   evt.stopPropagation();
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   const n = renderedNewsItems[index];
   if (!n) return;
   const nid = hashNewsId(`${n.date}|${n.title}`);
@@ -3793,7 +3982,7 @@ function loadNewsEngagementForList(items) {
 }
 
 window.submitNewsComment = async () => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   const input = document.getElementById('news-comment-text');
   const text = input.value.trim();
   if (!text) return;
@@ -3814,7 +4003,7 @@ window.submitNewsComment = async () => {
 };
 
 window.deleteNewsComment = async (commentId) => {
-  if (!confirm('確定要刪除這則留言嗎？')) return;
+  if (!await askConfirm({ title: '刪除這則留言？', body: '刪除後無法復原。', ok: '刪除' })) return;
   try {
     await deleteDoc(doc(db, 'newsEngagement', currentNewsId, 'comments', commentId));
     await setDoc(doc(db, 'newsEngagement', currentNewsId), { commentCount: increment(-1) }, { merge: true });
@@ -3850,8 +4039,9 @@ function populateNewsMonthFilters() {
     `<div class="filter-chip${active ? ' active' : ''}" data-month="${month}" onclick="setNewsMonth(this,'${month}')">${label}</div>`;
 
   container.innerHTML = [
-    chipHtml('all', '全部', newsMonthFilter === 'all'),
-    ...months.map(m => chipHtml(m, `${parseInt(m.split('.')[1], 10)}月`, newsMonthFilter === m))
+    chipHtml('all', '全部月份', newsMonthFilter === 'all'),
+    // 不是今年的月份要標年份，不然年底會同時出現兩個「1月」分不出來
+    ...months.map(m => { const [y, mo] = m.split('.'); return chipHtml(m, `${y === String(new Date().getFullYear()) ? '' : y + '年'}${parseInt(mo, 10)}月`, newsMonthFilter === m); })
   ].join('');
 }
 
@@ -3869,6 +4059,12 @@ window.setNewsTag = (el, tag) => {
   filterNews();
 };
 
+window.resetNewsFilters = () => {
+  document.getElementById('news-search').value = ''; newsMonthFilter = 'all'; newsTagFilter = 'all';
+  document.querySelectorAll('[data-month], [data-ntag]').forEach(c => c.classList.toggle('active', (c.dataset.month || c.dataset.ntag) === 'all'));
+  filterNews();
+};
+
 window.filterNews = () => {
   const search = document.getElementById('news-search')?.value?.toLowerCase() || '';
   let list = [...allNewsItems];
@@ -3881,39 +4077,36 @@ window.filterNews = () => {
 function renderNewsList(items) {
   const list = document.getElementById('news-list');
   renderedNewsItems = items || [];
+  document.getElementById('news-count').textContent = items && items.length ? `共 ${items.length} 筆` : '';
   if (!items || items.length === 0) {
-    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📰</div><div class="empty-title">找不到相關資訊</div></div>`;
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📰</div><div class="empty-title">找不到符合的資訊</div><div class="empty-sub">換個關鍵字，或放寬月份與類型</div><button class="link-btn" onclick="resetNewsFilters()">清除搜尋與篩選</button></div>`;
     return;
   }
 
   const tagColors = { '新品':'var(--red)', '限定':'var(--gold)', '聯名':'#a855f7', '情報':'#3b82f6' };
   const tagIcons = { '新品':'🚗', '限定':'⭐', '聯名':'🤝', '情報':'📊' };
 
-  const d = new Date();
-  const updatedStr = `${d.getMonth()+1}/${d.getDate()} 更新`;
-
   list.innerHTML = `
-    <div style="font-size:11px;color:var(--text3);text-align:right;padding:4px 20px 0">🔄 ${updatedStr} · 共${items.length}筆</div>
     ${items.map((n, i) => `
       <div class="news-card" onclick="openNewsDetail(${i})" style="cursor:pointer">
         <div class="news-card-img" style="${n.image ? '' : 'font-size:48px'}" data-icon="${tagIcons[n.tag]||'🚗'}">
           ${n.image
-            ? `<img src="/api/img?url=${encodeURIComponent(n.image)}" alt="${escapeHtml(n.title)}" style="width:100%;height:100%;object-fit:cover" onerror="var p=this.parentElement;if(p){p.innerHTML='<span style=\\'font-size:48px\\'>'+(p.dataset.icon||'🚗')+'</span>';}">`
+            ? `<img src="/api/img?url=${encodeURIComponent(n.image)}" alt="${escapeHtml(n.title)}" loading="lazy" decoding="async" onerror="var p=this.parentElement;if(p){p.innerHTML='<span style=\\'font-size:48px\\'>'+(p.dataset.icon||'🚗')+'</span>';}">`
             : `<span style="font-size:48px">${tagIcons[n.tag] || '🚗'}</span>`}
         </div>
         <div class="news-card-body">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
             <div class="news-tag" style="background:rgba(0,0,0,0.06);color:${tagColors[n.tag]||'var(--red)'};border-color:${tagColors[n.tag]||'var(--red)'}30;margin-bottom:0">${escapeHtml(n.tag)}</div>
-            <div style="font-size:10px;color:var(--text3)">${escapeHtml(n.date)}</div>
+            <div style="font-size:11px;color:var(--text3)">${escapeHtml(n.date)}</div>
           </div>
           <div class="news-title">${escapeHtml(n.title)}</div>
           ${n.desc ? `<div style="font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5">${escapeHtml(n.desc)}</div>` : ''}
           ${n.series ? `<div style="font-size:11px;color:var(--text3);margin-top:6px">📦 ${escapeHtml(n.series)}</div>` : ''}
           <div style="display:flex;align-items:center;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)" onclick="event.stopPropagation()">
-            <button id="news-card-like-btn-${i}" onclick="quickToggleNewsLike(event, ${i})" style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:2px">
+            <button id="news-card-like-btn-${i}" onclick="quickToggleNewsLike(event, ${i})" class="card-act" aria-label="按讚">
               <span>❤️</span><span id="news-card-like-count-${i}">-</span>
             </button>
-            <button onclick="openNewsDetail(${i}, true)" style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:2px">
+            <button onclick="openNewsDetail(${i}, true)" class="card-act" aria-label="看留言">
               <span>💬</span><span id="news-card-comment-count-${i}">-</span>
             </button>
           </div>
@@ -3923,9 +4116,11 @@ function renderNewsList(items) {
   loadNewsEngagementForList(items);
 }
 
+window.renderNews = renderNews;
 async function renderNews() {
   const list = document.getElementById('news-list');
-  list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text3)"><div class="spinner" style="margin:0 auto 12px"></div>載入中...</div>`;
+  document.getElementById('news-count').textContent = '載入中…';
+  list.innerHTML = skeletonCards(4, 300);
 
   try {
     const res = await fetch('/api/news', { cache: 'no-store' });
@@ -3935,11 +4130,13 @@ async function renderNews() {
     populateNewsMonthFilters();
     filterNews();
   } catch(err) {
+    console.warn('新聞載入失敗', err);
+    document.getElementById('news-count').textContent = '';
     list.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">⚠️</div>
-        <div class="empty-title">載入失敗</div>
-        <div class="empty-sub">${err.message}</div>
+        <div class="empty-title">資訊載入失敗</div>
+        <div class="empty-sub">${navigator.onLine === false ? '目前沒有網路，連上後再試一次' : '伺服器暫時沒有回應，請稍後再試'}</div>
         <button onclick="renderNews()" style="margin-top:16px;padding:10px 24px;background:var(--red);color:white;border:none;border-radius:8px;font-size:14px;cursor:pointer">重新載入</button>
       </div>`;
   }
@@ -3954,6 +4151,8 @@ window.toggleMultiSelect = () => {
   selectedCars.clear();
   const bar = document.getElementById('multiselect-bar');
   bar.style.display = multiSelectMode ? 'flex' : 'none';
+  document.getElementById('multi-btn').classList.toggle('on', multiSelectMode);
+  updateSelectedCount();
   renderGarage();
 };
 
@@ -3970,7 +4169,7 @@ function updateSelectedCount() {
 
 window.multiBatchDelete = async () => {
   if (selectedCars.size === 0) { showToast('請先選擇車輛'); return; }
-  if (!confirm(`確定要刪除選取的 ${selectedCars.size} 台車嗎？`)) return;
+  if (!await askConfirm({ title: `刪除選取的 ${selectedCars.size} 台車？`, body: '照片和資料會一起刪除，無法復原。', ok: `刪除 ${selectedCars.size} 台` })) return;
   for (const id of selectedCars) {
     const car = cars.find(c => c.id === id);
     if (car?.photoPath) {
@@ -4103,15 +4302,15 @@ function renderStatsPanel() {
   document.getElementById('stats-panel').innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
       <div style="background:var(--bg3);border-radius:10px;padding:14px;text-align:center">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--red)">${owned.length}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--red-text)">${owned.length}</div>
         <div style="font-size:11px;color:var(--text3)">收藏總台數</div>
       </div>
       <div style="background:var(--bg3);border-radius:10px;padding:14px;text-align:center">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold)">¥${totalValue.toLocaleString()}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold-text)">NT$${totalValue.toLocaleString()}</div>
         <div style="font-size:11px;color:var(--text3)">收藏總價值</div>
       </div>
       <div style="background:var(--bg3);border-radius:10px;padding:14px;text-align:center">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#3b82f6">¥${avg.toLocaleString()}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#3b82f6">NT$${avg.toLocaleString()}</div>
         <div style="font-size:11px;color:var(--text3)">平均單價</div>
       </div>
       <div style="background:var(--bg3);border-radius:10px;padding:14px;text-align:center">
@@ -4157,7 +4356,7 @@ function renderStatsPanel() {
         <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);${i===top5.length-1?'border:none':''}">
           <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:${colors[i]};min-width:20px">${i+1}</div>
           <div style="flex:1;font-size:13px;color:var(--text)">${escapeHtml(car.name)}</div>
-          <div style="font-size:13px;color:var(--gold);font-weight:600">¥${Number(car.price).toLocaleString()}</div>
+          <div style="font-size:13px;color:var(--gold-text);font-weight:600">NT$${Number(car.price).toLocaleString()}</div>
         </div>`).join('')}
     </div>` : ''}
 
@@ -4169,9 +4368,9 @@ function renderStatsPanel() {
           const max = Math.max(...recentMonths.map(([,v]) => v), 1);
           return recentMonths.map(([month, count]) => `
             <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
-              <div style="font-size:10px;color:var(--text2)">${count}</div>
+              <div style="font-size:11px;color:var(--text2)">${count}</div>
               <div style="width:100%;background:var(--red);border-radius:3px 3px 0 0;height:${Math.round(count/max*56)+4}px"></div>
-              <div style="font-size:9px;color:var(--text3);writing-mode:vertical-lr;transform:rotate(180deg)">${month.slice(5)}</div>
+              <div style="font-size:11px;color:var(--text3);writing-mode:vertical-lr;transform:rotate(180deg)">${month.slice(5)}</div>
             </div>`).join('');
         })()}
       </div>
@@ -4206,7 +4405,7 @@ window.exportToPDF = () => {
             <td style="border:1px solid #ddd;padding:6px 8px">${escapeHtml(c.brand)||'-'}</td>
             <td style="border:1px solid #ddd;padding:6px 8px">${escapeHtml(c.series)||'-'}</td>
             <td style="border:1px solid #ddd;padding:6px 8px">${escapeHtml(c.release)||'-'}</td>
-            <td style="border:1px solid #ddd;padding:6px 8px;text-align:right">${c.price?'¥'+Number(c.price).toLocaleString():'-'}</td>
+            <td style="border:1px solid #ddd;padding:6px 8px;text-align:right">${c.price?'NT$'+Number(c.price).toLocaleString():'-'}</td>
             <td style="border:1px solid #ddd;padding:6px 8px">${escapeHtml(c.note)}</td>
           </tr>`).join('')}
       </tbody>
@@ -4237,7 +4436,7 @@ window.exportToPDF = () => {
   <div style="display:flex;gap:16px;margin-bottom:16px;font-size:13px">
     <span style="background:#E8001D;color:white;padding:4px 12px;border-radius:4px">收藏 ${owned.length} 台</span>
     <span style="background:#D4A843;color:white;padding:4px 12px;border-radius:4px">願望清單 ${wish.length} 台</span>
-    <span style="background:#333;color:white;padding:4px 12px;border-radius:4px">總價值 ¥${totalValue.toLocaleString()}</span>
+    <span style="background:#333;color:white;padding:4px 12px;border-radius:4px">總價值 NT$${totalValue.toLocaleString()}</span>
   </div>
   ${rows(owned, '✅ 已收藏')}
   ${rows(wish, '⭐ 願望清單')}
@@ -4317,7 +4516,7 @@ window.handleCSVImport = async (event) => {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
 
   try {
     const rawText = await file.text();
@@ -7849,7 +8048,7 @@ function renderRacerTune() {
   const tab = rc.tuneTab || 'parts';
   const tabBar = `<div class="rc-seg">${[['parts', '🔧 零件'], ['repair', '🛠️ 維修'], ['look', '🎨 外觀・儀表']].map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="racerTuneTab('${k}')">${n}</button>`).join('')}</div>`;
   el.innerHTML = `<div class="rc-preview"><canvas id="tune-car" width="720" height="380"></canvas></div>
-    <div class="rc-card"><div class="rc-card-title">${car.name}　<small>目前積分 💰 ${bal.toLocaleString()}</small></div>${stats}${st.own ? `<div class="rc-claim-txt" style="margin-top:8px;color:var(--gold)">⭐ 你收藏了「${escapeHtml((racerCollectionLinks()[id][0].name) || '')}」→ 實車加成：極速 +3、加速 +3%、操控 +3%</div>` : ''}</div>
+    <div class="rc-card"><div class="rc-card-title">${car.name}　<small>目前積分 💰 ${bal.toLocaleString()}</small></div>${stats}${st.own ? `<div class="rc-claim-txt" style="margin-top:8px;color:var(--gold-text)">⭐ 你收藏了「${escapeHtml((racerCollectionLinks()[id][0].name) || '')}」→ 實車加成：極速 +3、加速 +3%、操控 +3%</div>` : ''}</div>
     ${tabBar}
     ${tab === 'parts' ? `    <div class="rc-sec-title">🔧 改裝零件</div>${parts}
     <div class="rc-sec-title">💰 賺取積分</div>
@@ -8179,6 +8378,10 @@ window.toggleShowroomView = () => {
   showroomViewMode = showroomViewMode === 'gallery' ? 'leaderboard' : 'gallery';
   document.getElementById('showroom-main').style.display = showroomViewMode === 'gallery' ? 'block' : 'none';
   document.getElementById('leaderboard-panel').style.display = showroomViewMode === 'leaderboard' ? 'block' : 'none';
+  const vb = document.getElementById('showroom-view-btn'); vb.classList.toggle('on', showroomViewMode === 'leaderboard');
+  vb.title = showroomViewMode === 'leaderboard' ? '回展示廳' : '排行榜'; vb.setAttribute('aria-label', vb.title);
+  document.getElementById('showroom-filter-btn').style.display = showroomViewMode === 'leaderboard' ? 'none' : '';
+  if (showroomViewMode === 'leaderboard') { document.getElementById('showroom-filter-wrap').style.display = 'none'; document.getElementById('showroom-filter-btn').classList.remove('on'); }
   if (showroomViewMode === 'leaderboard') loadLeaderboard();
 };
 
@@ -8215,7 +8418,7 @@ async function loadLeaderboard() {
           <div style="flex:1">
             <div style="font-size:14px;font-weight:600;color:var(--text)">${escapeHtml(u.name)}</div>
           </div>
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--red)">${u.total}<span style="font-size:12px;color:var(--text3);margin-left:2px">台</span></div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--red-text)">${u.total}<span style="font-size:12px;color:var(--text3);margin-left:2px">台</span></div>
         </div>`).join('')}
     `;
   } catch(e) {
@@ -8230,6 +8433,7 @@ let showroomCars = [];
 window.toggleShowroomFilter = () => {
   const f = document.getElementById('showroom-filter-wrap');
   f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  document.getElementById('showroom-filter-btn').classList.toggle('on', f.style.display === 'block');
 };
 
 window.setShowroomFilter = (el, filter) => {
@@ -8254,7 +8458,7 @@ function populateShowroomFilterOptions() {
 
 async function loadShowroom() {
   const grid = document.getElementById('showroom-grid');
-  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)"><div class="spinner" style="margin:0 auto 12px"></div>載入中...</div>`;
+  if (!showroomCars.length) grid.innerHTML = skeletonCards(6, 220);   // 看過的內容先留著，背景更新就好
 
   try {
     // 只查詢已公開展示的收藏，不需要列出所有使用者資料（安全性考量）
@@ -8270,9 +8474,11 @@ async function loadShowroom() {
     renderShowroom();
 
   } catch(e) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏛️</div><div class="empty-title">載入失敗</div><div class="empty-sub">${e.message}</div></div>`;
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏛️</div><div class="empty-title">展示廳載入失敗</div><div class="empty-sub">請確認網路後再試一次</div><button class="link-btn" onclick="loadShowroom()">重新載入</button></div>`;
+    console.warn('展示廳載入失敗', e);
   }
 }
+window.loadShowroom = loadShowroom;
 
 window.renderShowroom = () => renderShowroomGrid(showroomCars);
 
@@ -8296,12 +8502,12 @@ function renderShowroomGrid(allCars) {
   renderedShowroomCars = list;
 
   if (list.length === 0) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏛️</div><div class="empty-title">展示廳是空的</div><div class="empty-sub">成為第一個公開分享收藏的人！</div></div>`;
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏛️</div><div class="empty-title">${allCars.length ? '沒有符合篩選的車' : '展示廳是空的'}</div><div class="empty-sub">${allCars.length ? '換個廠牌或系列看看' : '成為第一個公開分享收藏的人！'}</div></div>`;
     return;
   }
 
   grid.innerHTML = list.map((car, i) => `
-    <div class="car-card ${car.status}" style="animation-delay:${i*0.04}s;cursor:pointer" onclick="openShowroomDetail(${i})">
+    <div class="car-card ${car.status}" style="animation-delay:${Math.min(i, 8) * 0.03}s;cursor:pointer" onclick="openShowroomDetail(${i})">
       <div class="car-card-img">
         ${car.photoUrl ? `<img src="${car.photoUrl}" alt="${escapeHtml(car.name)}" loading="lazy">` : '<span>🚗</span>'}
         ${car.number ? `<div class="car-num-badge">${escapeHtml(car.number)}</div>` : ''}
@@ -8310,14 +8516,14 @@ function renderShowroomGrid(allCars) {
       <div class="car-card-info">
         <div class="car-card-name">${escapeHtml(car.name)}</div>
         <div class="car-card-meta">
-          <span style="font-size:10px">${escapeHtml(car.brand || '')}</span>
-          ${car.price ? `<span class="car-price">¥${Number(car.price).toLocaleString()}</span>` : ''}
+          <span style="font-size:11px">${escapeHtml(car.brand || '')}</span>
+          ${car.price ? `<span class="car-price">NT$${Number(car.price).toLocaleString()}</span>` : ''}
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
-          <span style="font-size:10px;color:var(--text3)">${escapeHtml(car.series || '')}</span>
+          <span style="font-size:11px;color:var(--text3)">${escapeHtml(car.series || '')}</span>
           <div style="display:flex;align-items:center;gap:8px">
             <span id="showroom-card-comment-count-${i}" style="font-size:12px;color:var(--text3);display:flex;align-items:center;gap:3px">💬 ${car.commentCount || 0}</span>
-            <button id="showroom-card-like-btn-${i}" onclick="quickToggleShowroomLike(event, ${i})" style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:3px;padding:2px">
+            <button id="showroom-card-like-btn-${i}" onclick="quickToggleShowroomLike(event, ${i})" class="card-act" aria-label="按讚">
               ❤️ <span id="showroom-card-like-count-${i}">${car.likes || 0}</span>
             </button>
           </div>
@@ -8345,7 +8551,7 @@ async function applyShowroomReaction(carId, ownerId, prev) {
 // 列表卡片上的快速按讚（不用點進詳細頁）
 window.quickToggleShowroomLike = async (evt, index) => {
   evt.stopPropagation();
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   const car = renderedShowroomCars[index];
   if (!car) return;
   const prev = showroomReactionCache[car.id] ?? null;
@@ -8407,7 +8613,7 @@ function updateShowroomReactionButtons() {
 }
 
 window.toggleShowroomDetailLike = async () => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   if (!currentShowroomCar) return;
   try {
     currentShowroomReaction = await applyShowroomReaction(currentShowroomCar.id, currentShowroomCar.ownerId, currentShowroomReaction);
@@ -8459,7 +8665,7 @@ window.openShowroomDetail = async (index) => {
   if (car.cartype) rows.push(['車型', car.cartype]);
   if (car.series) rows.push(['系列', car.series]);
   if (car.release) rows.push(['發行年月', car.release]);
-  if (car.price) rows.push(['參考售價', `¥${Number(car.price).toLocaleString()}`]);
+  if (car.price) rows.push(['參考售價', `NT$${Number(car.price).toLocaleString()}`]);
   rows.push(['狀態', car.status === 'owned' ? '✅ 已收藏' : '⭐ 願望清單']);
   document.getElementById('showroom-detail-rows').innerHTML = rows.map(([l,v]) => `
     <div class="detail-row">
@@ -8546,7 +8752,7 @@ function renderShowroomComments(comments) {
 }
 
 window.submitShowroomComment = async () => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   if (!currentShowroomCar) return;
   const input = document.getElementById('showroom-comment-text');
   const text = input.value.trim();
@@ -8569,7 +8775,7 @@ window.submitShowroomComment = async () => {
 };
 
 window.deleteShowroomComment = async (commentId) => {
-  if (!confirm('確定要刪除這則留言嗎？')) return;
+  if (!await askConfirm({ title: '刪除這則留言？', body: '刪除後無法復原。', ok: '刪除' })) return;
   if (!currentShowroomCar) return;
   const car = currentShowroomCar;
   try {
@@ -8596,6 +8802,7 @@ window.shareShowroomCar = async () => {
     }
   }
 };
+const screenScroll = {};
 window.goTo = (screen) => {
   // 底部導覽列現在切換分頁時永遠看得到，但詳細頁（車輛/編輯/新聞）還是
   // 蓋版式的 modal，切分頁時要順便關掉，不然背景換了、詳細頁還蓋在最上層
@@ -8611,11 +8818,17 @@ window.goTo = (screen) => {
   // 需要登入的頁面
   const protectedScreens = ['garage', 'upload', 'settings'];
   if (protectedScreens.includes(screen) && !currentUser) {
-    openLoginModal();
+    openLoginModal(LOGIN_WHY[screen], screen === 'settings' ? null : screen);
     return;
   }
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + screen).classList.add('active');
+  const from = document.querySelector('.screen.active'), to = document.getElementById('screen-' + screen);
+  if (from === to) { to.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else {
+    if (from) screenScroll[from.id] = from.scrollTop;
+    from?.classList.remove('active'); to.classList.add('active');
+    if (screen === 'upload') document.getElementById('f-name').removeAttribute('aria-invalid');
+    to.scrollTop = screen === 'upload' ? 0 : (screenScroll[to.id] || 0);
+  }
   document.querySelectorAll('.nav-item, .nav-fab').forEach(n => n.classList.remove('active'));
   const navEl = document.getElementById('nav-' + (screen === 'upload' ? 'garage' : screen));
   if (navEl) navEl.classList.add('active');
@@ -8676,6 +8889,7 @@ window.toggleTheme = () => {
 
 function updateThemeDesc() {
   const t = document.documentElement.getAttribute('data-theme');
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0D0D0D' : '#FDF8EE';
   const el = document.getElementById('theme-desc');
   if (el) el.textContent = `目前：${t === 'dark' ? '深色' : '淺色'}模式`;
 }
@@ -8824,7 +9038,7 @@ window.showPlanModal = () => {
 };
 window.closePlanModal = () => document.getElementById('plan-modal').classList.remove('open');
 window.initiateUpgrade = async (plan) => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   if ((PLAN_TIER[currentUserPlan] ?? 0) >= PLAN_TIER[plan]) {
     showToast('你已經擁有這個方案（或更高階的方案）了');
     return;
@@ -8943,7 +9157,7 @@ function renderPurchaseLocations() {
     const items = PURCHASE_LOCATIONS[countryCode];
     const types = [...new Set(items.map(i => i.type))];
     return `
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--red);margin:16px 0 10px">${countryLabel}</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--red-text);margin:16px 0 10px">${countryLabel}</div>
       ${types.map(type => `
         <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${type}</div>
         ${items.filter(i => i.type === type).map(loc => `
@@ -8972,6 +9186,19 @@ window.closePurchaseLocationsModal = () => document.getElementById('purchase-loc
 // 每次出新版本就在最前面加一筆，settings 頁的版本號會自動跟著這裡的
 // CHANGELOG[0].version 顯示，不用兩個地方分別改
 const CHANGELOG = [
+  {
+    version: 'V3.3.0',
+    date: '2026.12.22',
+    changes: [
+      '電腦與平板版面重做：導覽列移到左側，車卡依螢幕寬度自動排列',
+      '手機的返回鍵和返回手勢會先關掉目前的視窗，不會直接離開 App',
+      '底部導覽換上不重複的圖示與文字，次要文字和小字更清楚，也可以雙指放大畫面',
+      '車庫可以點上方數字直接篩選，並顯示找到幾台、一鍵清除條件',
+      '收藏金額改用 NT$ 顯示，跟填寫時的「台幣」一致',
+      '最新資訊的月份標出年份，商品圖不再被裁掉',
+      '切換分頁會記住剛剛看到的位置，也支援鍵盤操作與螢幕報讀'
+    ]
+  },
   {
     version: 'V3.2.0',
     date: '2026.07.28',
@@ -9009,7 +9236,7 @@ function renderChangelog() {
   document.getElementById('changelog-list').innerHTML = CHANGELOG.map((entry, i) => `
     <div style="margin-bottom:${i === CHANGELOG.length - 1 ? '0' : '20px'};padding-bottom:${i === CHANGELOG.length - 1 ? '0' : '20px'};border-bottom:${i === CHANGELOG.length - 1 ? 'none' : '1px solid var(--border)'}">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;color:var(--red)">${entry.version}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;color:var(--red-text)">${entry.version}</div>
         <div style="font-size:11px;color:var(--text3)">${entry.date}</div>
       </div>
       <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px">
@@ -9043,7 +9270,7 @@ window.closeFeedbackModal = () => document.getElementById('feedback-modal').clas
 window.submitFeedback = async () => {
   const message = document.getElementById('feedback-text').value.trim();
   if (!message) { showToast('請輸入內容'); return; }
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
 
   const btn = document.getElementById('btn-submit-feedback');
   btn.disabled = true;
@@ -9070,11 +9297,13 @@ window.submitFeedback = async () => {
 };
 
 // ── TOAST ──
+let toastTimer = 0;
 window.showToast = (msg) => {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), Math.max(2500, String(msg).length * 130));
 };
 
 // ── PWA 安裝 ──
@@ -9228,21 +9457,21 @@ function updateNotifyToggleUI(descId, storageKey, label) {
 }
 
 window.toggleNewsNotifications = async () => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   if (!messagingReady) { showToast('此瀏覽器不支援推播通知'); return; }
   const enabled = localStorage.getItem('tg-notify-news-enabled') === '1';
   await setNotifyPreference('notifyNews', 'tg-notify-news-enabled', !enabled, '新品通知');
 };
 
 window.toggleExpiryNotifications = async () => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   if (!messagingReady) { showToast('此瀏覽器不支援推播通知'); return; }
   const enabled = localStorage.getItem('tg-notify-expiry-enabled') === '1';
   await setNotifyPreference('notifyPlanExpiry', 'tg-notify-expiry-enabled', !enabled, '方案到期提醒');
 };
 
 window.toggleWishlistNotifications = async () => {
-  if (!currentUser) { showToast('請先登入'); return; }
+  if (!currentUser) { openLoginModal(); return; }
   if (!messagingReady) { showToast('此瀏覽器不支援推播通知'); return; }
   const enabled = localStorage.getItem('tg-notify-wishlist-enabled') === '1';
   await setNotifyPreference('notifyWishlistMatch', 'tg-notify-wishlist-enabled', !enabled, '願望清單上市通知');
@@ -9311,6 +9540,97 @@ function checkCheckoutReturn() {
     history.replaceState({}, '', location.pathname + (qs ? `?${qs}` : ''));
   }
 }
+
+// ── 操作體驗：確認視窗、返回鍵、鍵盤與報讀支援 ──
+// 站內確認視窗（取代瀏覽器內建的 confirm），用法：if (!await askConfirm({...})) return;
+let confirmDone = null;
+window.closeConfirm = (ok = false) => {
+  document.getElementById('confirm-modal').classList.remove('open');
+  const done = confirmDone; confirmDone = null;
+  if (done) done(ok);
+};
+function askConfirm({ title, body = '', ok = '確定' }) {
+  if (confirmDone) closeConfirm(false);
+  document.getElementById('confirm-title').textContent = title;
+  const b = document.getElementById('confirm-body');
+  b.textContent = body; b.style.display = body ? '' : 'none';
+  document.getElementById('confirm-ok').textContent = ok;
+  const back = document.activeElement;
+  document.getElementById('confirm-modal').classList.add('open');
+  document.getElementById('confirm-cancel').focus({ preventScroll: true });
+  return new Promise(res => { confirmDone = v => { if (back && back.isConnected) back.focus({ preventScroll: true }); res(v); }; });
+}
+
+// 目前開著的視窗，由上到下；手機返回鍵／返回手勢和 Esc 都只關最上面這一層
+const UI_LAYERS = [
+  ['confirm-modal', () => closeConfirm(false)], ['crop-modal', () => closeCropModal()], ['rename-modal', () => closeRenameModal()],
+  ['plan-modal', () => closePlanModal()], ['changelog-modal', () => closeChangelogModal()], ['achievements-modal', () => closeAchievementsModal()],
+  ['purchase-locations-modal', () => closePurchaseLocationsModal()], ['feedback-modal', () => closeFeedbackModal()],
+  ['install-prompt-modal', () => dismissInstallPrompt()], ['login-modal', () => closeLoginModal()],
+  ['edit-modal', () => closeEditModal()], ['racer-modal', () => racerBack()], ['game-modal', () => closeGame()],
+  ['detail-modal', () => closeDetail()], ['news-detail-modal', () => closeNewsDetail()], ['showroom-detail-modal', () => closeShowroomDetail()],
+];
+function topLayer() {
+  const map = document.getElementById('rc-map-lb');
+  if (map) return ['rc-map-lb', () => map.remove()];
+  const hit = UI_LAYERS.find(([id]) => document.getElementById(id)?.classList.contains('open'));
+  if (hit) return hit;
+  return document.getElementById('screen-upload').classList.contains('active') ? ['screen-upload', () => goTo('garage')] : null;
+}
+let backGuard = !!(history.state && history.state.tgLayer);   // 歷史紀錄裡有沒有墊一筆「給返回鍵用」的
+function syncBackGuard() {
+  if (backGuard || !topLayer()) return;
+  history.pushState({ tgLayer: 1 }, ''); backGuard = true;
+}
+window.addEventListener('popstate', () => {
+  if (!backGuard) return;
+  backGuard = false;
+  const layer = topLayer();
+  if (!layer) { history.back(); return; }   // 沒有開著的視窗：照原本的返回
+  layer[1]();
+  setTimeout(syncBackGuard, 80);
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const layer = topLayer();
+    if (layer && !['racer-modal', 'game-modal', 'screen-upload', 'edit-modal'].includes(layer[0])) { e.preventDefault(); layer[1](); }
+    return;
+  }
+  // 用 div 做的按鈕也能用 Enter／空白鍵按
+  if (!e.defaultPrevented && (e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-kb]')) { e.preventDefault(); e.target.click(); }
+});
+// 整列都能切換開關，不用瞄準右邊的小鈕
+document.addEventListener('click', e => {
+  const row = e.target.closest('.toggle-row');
+  if (row && !e.target.closest('.toggle')) row.querySelector('.toggle')?.click();
+});
+
+// 畫面更新後補上鍵盤焦點、角色與狀態（給鍵盤和螢幕報讀使用）
+function enhanceUi() {
+  document.querySelectorAll('div[onclick]:not([data-kb]):not(.modal-overlay), span[onclick]:not([data-kb])').forEach(el => {
+    if (/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(el.getAttribute('onclick'))) return;
+    el.dataset.kb = '1'; el.tabIndex = 0;
+    el.setAttribute('role', el.querySelector('button, a') ? 'group' : 'button');
+    if (el.title && !el.getAttribute('aria-label')) el.setAttribute('aria-label', el.title);
+  });
+  document.querySelectorAll('.filter-chip').forEach(c => c.setAttribute('aria-pressed', c.classList.contains('active')));
+  document.querySelectorAll('.toggle').forEach(t => {
+    t.setAttribute('role', 'switch'); t.setAttribute('aria-checked', t.classList.contains('on'));
+    t.setAttribute('aria-label', t.parentElement.querySelector('.toggle-label')?.textContent || '');
+  });
+  document.querySelectorAll('.form-group > .form-label:not([for])').forEach(l => { const f = l.parentElement.querySelector('input, select, textarea'); if (f?.id) l.htmlFor = f.id; });
+  document.querySelectorAll('.detail-back:not([aria-label])').forEach(b => b.setAttribute('aria-label', '返回'));
+  document.querySelectorAll('.nav-item, .nav-fab').forEach(n => n.classList.contains('active') ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
+}
+let uiTimer = 0;
+new MutationObserver(() => {
+  if (uiTimer) return;
+  uiTimer = setTimeout(() => { uiTimer = 0; enhanceUi(); syncBackGuard(); }, 60);
+}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+enhanceUi();
+
+function skeletonCards(n, h) { return Array.from({ length: n }, () => `<div class="skel" style="height:${h}px" aria-hidden="true"></div>`).join(''); }
+window.clearSearch = (id) => { const i = document.getElementById(id); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); };
 
 // hide loading after fonts
 window.addEventListener('load', () => {
