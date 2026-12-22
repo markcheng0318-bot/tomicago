@@ -30,8 +30,12 @@
   --r: 14px;
 }
 * { box-sizing: border-box }
-html { -webkit-text-size-adjust: 100% }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 18px; line-height: 1.7;
+/* 所有字級都用 rem，改這裡整頁一起放大；用百分比才會跟著手機瀏覽器自己的字級設定 */
+html { -webkit-text-size-adjust: 100%; font-size: 112.5% }
+html[data-size="lg"] { font-size: 131.25% }
+html[data-view="admin"] { font-size: 100% }
+html[data-view="admin"] body { font-size: 18px }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 1rem; line-height: 1.6;
   padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-block: 14px 40px }
 [hidden] { display: none !important }
 .wrap { max-width: 680px; margin: 0 auto; display: grid; gap: 16px }
@@ -214,7 +218,8 @@ tr.pending td { color: var(--muted) }
 .ev-card-go { display: block; margin-top: 4px; padding: 12px; border-radius: 12px; background: var(--blue); color: var(--on-blue); font-weight: 700; text-align: center; font-size: 1.05rem }
 .c-meat { color: var(--meat) } .c-veg { color: var(--veg) } .c-share { color: var(--share) }
 
-.addr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 1rem; overflow-wrap: anywhere }
+.addr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 1rem; overflow-wrap: anywhere }
+.btn.map { display: inline-flex; align-items: center; text-decoration: none; color: var(--blue); border-color: var(--blue) }
 .addr span { width: 100% }
 
 /* 行程時間軸 */
@@ -240,12 +245,75 @@ tr.pending td { color: var(--muted) }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (prefers-reduced-motion: no-preference) { .fam, .opt, .btn, .ev-card { transition: background .15s, border-color .15s } }
+
+/* ---------- 家人填寫頁 ---------- */
+.linkbtn { border: 0; background: none; color: var(--blue); font-weight: 700; min-height: 44px; padding: 4px 6px; text-decoration: underline; text-underline-offset: 4px }
+.me { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.me .linkbtn, div > .linkbtn:only-child { margin-inline: -6px }
+.me b { font-size: 1.25rem }
+.nm { display: inline-block }
+.me div > span { display: block; color: var(--muted); font-size: .95rem }
+.pinned.slim { padding: 10px 14px; border-width: 1px; gap: 0; font-size: .95rem }
+.pinned.slim b { font-size: 1rem }
+.sync { font-size: .9rem; color: var(--muted); text-align: center }
+
+/* 選家庭：名字下面列出家人，認得出是自己家 */
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); gap: 10px }
+.pick button { border: 2px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 12px; text-align: left; display: grid; gap: 2px; align-content: start; min-height: 76px; min-width: 0 }
+.pick button:active { border-color: var(--blue); background: var(--blue-soft) }
+.pick button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); background: var(--blue-soft) }
+.pick b { font-size: 1.2rem }
+.pick button > span { font-size: .9rem; color: var(--muted); line-height: 1.45 }
+
+/* 日曆撕頁：月、日、星期一眼看到 */
+.cal { flex: none; width: 4.1rem; border: 2px solid var(--blue); border-radius: 12px; overflow: hidden; text-align: center; background: var(--surface); line-height: 1.25; font-weight: 700; align-self: start; display: grid }
+.cal i { font-style: normal; font-size: .9rem }
+.cal i:first-child { background: var(--blue); color: var(--on-blue); padding: 2px 0 }
+.cal i:last-child { padding-bottom: 4px }
+.cal b { font-size: 1.75rem; font-variant-numeric: tabular-nums }
+.ev2 { width: 100%; text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 14px; display: grid; gap: 12px; min-width: 0 }
+.ev2.todo { border-color: var(--blue) }
+.ev2-top { display: flex; gap: 14px; min-width: 0 }
+.ev2-main { display: grid; gap: 2px; min-width: 0; align-content: start }
+.ev2-main > b, .ev2-main h2 { font-size: 1.25rem; line-height: 1.35; overflow-wrap: anywhere }
+.ev2-main > span { color: var(--muted); overflow-wrap: anywhere }
+.state { display: grid; gap: 2px; padding: 10px 14px; border-radius: 10px; font-weight: 700 }
+.state span { font-weight: 500 }
+.state.todo { background: var(--warn-soft); color: var(--warn) }
+.state.done { background: var(--ok-soft); color: var(--ok) }
+.state.done span { color: var(--ink) }
+.state.shut { background: var(--off-soft); color: var(--off) }
+.go { display: block; padding: 12px; border-radius: 12px; font-weight: 700; text-align: center; font-size: 1.05rem; background: var(--blue); color: var(--on-blue); border: 2px solid var(--blue) }
+.go.quiet { background: var(--surface); color: var(--blue) }
+.fill-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap }
+
+/* 每一餐先問要不要去，要去才展開人數 */
+.q { display: grid; gap: 12px }
+.q + .q { border-top: 2px solid var(--line); padding-top: 18px; margin-top: 4px }
+.q-head span { color: var(--muted) }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.choice button { min-height: 60px; border: 2px solid var(--ink); border-radius: 12px; background: var(--surface); font-size: 1.15rem; font-weight: 700; padding: 6px 8px }
+.choice button[aria-pressed="true"] { color: var(--on-blue) }
+.choice button[aria-pressed="true"]::before { content: "✓ " }
+.choice .yes[aria-pressed="true"] { background: var(--ok); border-color: var(--ok) }
+.choice .no[aria-pressed="true"] { background: var(--off); border-color: var(--off) }
+.missing { outline: 3px solid var(--bad); outline-offset: 6px; border-radius: 10px }
+.need { color: var(--bad); font-weight: 700 }
+.hint { font-size: .9rem; font-weight: 400; color: var(--muted) }
+.field .hint { font-weight: 400; font-size: .9rem }
+details.who { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 4px 16px }
+details.who summary { cursor: pointer; font-weight: 700; min-height: 48px; display: list-item; padding-block: 10px }
+details.who p { padding-bottom: 12px }
+.opt.vote .row { display: flex; justify-content: space-between; gap: 10px }
+.opt.vote[aria-pressed="true"] > .row > span:first-child::before { content: "✓ " }
+.opt.vote[aria-pressed="true"] > span.row::before { content: none }
+@media (max-width: 520px) { .stepper { padding: 8px 12px } }
 </style>
 </head>
 <body>
 <div class="wrap" id="app">
   <header class="top"><div class="brand"><h1>家族聚會報名</h1></div></header>
-  <div class="empty"><b>正在載入資料…</b><span>載入家庭名單與活動中</span></div>
+  <div class="empty"><b>正在打開，請等幾秒…</b><span>第一次會比較久</span></div>
 </div>
 <script>
 // 資料都存在 Google 試算表，透過 Apps Script 的 JSON 介面讀寫（不帶 Cookie，多個 Google 帳號登入也能用）
@@ -263,6 +331,7 @@ const S = {
   view: "fill", eventId: null, familyId: null,
   draft: null, saving: false, busy: false, msg: null,
   famForm: null, evForm: null, itForm: null, pollForm: null, adminEvent: null, fillEvent: null, adminPoll: null, fillPoll: null, voteDraft: null, done: null, fromAdmin: false,
+  picking: false, editing: false, showNeed: false, whoOpen: false, stale: false, rev: 0, sig: "", pending: null,
   polls: [], votes: new Map(), bulk: "", confirm: null, adminMsg: null, exportUrl: null,
 };
 const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
@@ -275,7 +344,9 @@ const api = async (fn, ...args) => {
   if (!j.ok) throw new Error(j.error || "伺服器沒有回應，請稍後再試。");
   return j.data;
 };
-const errText = e => (e && e.message ? String(e.message).replace(/^Error:\s*/, "").replace(/^Exception:\s*/, "") : "連線失敗，請稍後再試一次。");
+// 斷線時瀏覽器給的是英文訊息，換成看得懂、也知道下一步的說法
+const errText = e => (e instanceof TypeError || e instanceof SyntaxError || !e?.message) ? "網路不穩，剛剛沒有連上。請再按一次，你填的內容都還在。"
+  : String(e.message).replace(/^(Error|Exception):\s*/, "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtTime = s => String(s || "").replace(/^\d{4}\//, "");
 const mapsUrl = a => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(a);
@@ -301,6 +372,18 @@ function sortEvents(list) {
 const pollKey = (pid, fid) => `${pid}__${fid}`;
 const pollEnded = p => !p.open || (!!p.deadline && p.deadline < todayTW());
 const POLL_KIND = { date: "選日期", place: "選餐廳", other: "投票" };
+const famName = f => /家$/.test(f.name) ? f.name : f.name + "家";
+// 人名不要被拆成兩行
+const memberNames = f => f.members.map((m, i, a) => `<span class="nm">${esc(m.name)}${i < a.length - 1 ? "、" : ""}</span>`).join("");
+const longDate = d => { const [y, m, day] = d.split("-").map(Number); return `${y}年${m}月${day}日（${weekday(d)}）`; };
+const longRange = ev => !ev.date ? "日期還沒決定" : longDate(ev.date) + (ev.endDate && ev.endDate > ev.date ? ` 到 ${fmtDay(ev.endDate)}（${weekday(ev.endDate)}）` : "");
+const calTile = d => d ? `<span class="cal" aria-hidden="true"><i>${Number(d.slice(5, 7))}月</i><b>${Number(d.slice(8))}</b><i>週${weekday(d)}</i></span>` : `<span class="cal" aria-hidden="true"><i>日期</i><b>？</b><i>未定</i></span>`;
+// 截止日用「還有幾天」說；過了但管理員還沒關，就直接說還可以填
+function dueText(due) {
+  if (!due) return "";
+  const n = Math.round((Date.parse(due) - Date.parse(todayTW())) / 864e5), md = `${fmtDay(due)}（${weekday(due)}）`;
+  return n < 0 ? `原訂 ${md}截止，現在還可以填` : n === 0 ? "今天截止" : n === 1 ? "明天截止" : `${md}截止，還有 ${n} 天`;
+}
 const weekday = d => "日一二三四五六"[new Date(d + "T00:00:00").getDay()];
 // 每個選項有哪些家庭投了
 function pollTally(p) {
@@ -361,37 +444,83 @@ const respondedOf = (ev, f) => !!(f.fixed || S.responses.get(respKey(ev.id, f.id
 const respondedCount = ev => S.families.filter(f => respondedOf(ev, f)).length;
 
 // ---------- draft ----------
-const blankUnit = f => ({ adultsMeat: adults(f).length, adultsVeg: 0, kids: Object.fromEntries(kids(f).map(k => [k.id, null])) });
+// going：null 還沒回答、true 參加、false 不參加
+const blankUnit = f => ({ going: null, adultsMeat: adults(f).length, adultsVeg: 0, kids: Object.fromEntries(kids(f).map(k => [k.id, null])) });
+const unitTotal = u => u.adultsMeat + u.adultsVeg + Object.values(u.kids || {}).filter(v => v && v !== "absent").length;
+// 填到一半離開（切去 LINE、按到返回）內容不會不見；別人改過同一筆回覆時就不再沿用
+const drafts = {
+  all() { try { return JSON.parse(store.get("rsvp.drafts") || "{}") } catch { return {} } },
+  get(key, base) { const d = this.all()[key]; return d && d.base === base ? d : null },
+  keep() { const d = S.draft; if (!d || !d.dirty || S.fromAdmin) return; const a = this.all(); a[d.key] = { units: d.units, note: d.note, base: S.responses.get(d.key)?.updatedAt || "" }; store.set("rsvp.drafts", JSON.stringify(a)) },
+  drop(key) { const a = this.all(); delete a[key]; store.set("rsvp.drafts", JSON.stringify(a)) },
+};
 function syncDraft(force) {
   const ev = curEvent(), f = curFamily();
   if (!ev || !f) { S.draft = null; return }
   const key = respKey(ev.id, f.id);
   if (!force && S.draft && S.draft.key === key && S.draft.dirty) return;
-  const r = S.responses.get(key);
+  const r = S.responses.get(key), kept = S.fromAdmin ? null : drafts.get(key, r?.updatedAt || "");
   const units = {};
   for (const id of unitIds(ev)) {
-    const src = r ? (id === "_" ? r : r.meals?.[id]) : null;
+    const src = kept?.units?.[id] || (r ? (id === "_" ? r : r.meals?.[id]) : null);
     const u = blankUnit(f);
     if (src) {
       u.adultsMeat = Math.min(src.adultsMeat || 0, adults(f).length);
       u.adultsVeg = Math.min(src.adultsVeg || 0, adults(f).length - u.adultsMeat);
       for (const k of kids(f)) u.kids[k.id] = src.kids?.[k.id] || null;
+      u.going = "going" in src ? src.going : unitTotal(u) > 0;
     }
     units[id] = u;
   }
   const who = store.get("rsvp.who") || "", email = S.isOwner ? (r?.email || "") : (store.get("rsvp.email") || "");
-  S.draft = { key, units, note: r?.note || "", who, email, dirty: false };
+  S.draft = { key, units, note: kept ? kept.note : r?.note || "", who, email, dirty: !!kept };
+}
+// 還缺什麼才能送出：回傳第一個缺的地方，讓畫面直接帶過去
+function firstNeed(ev, f, d) {
+  const meals = mealsOf(ev);
+  for (const id of unitIds(ev)) {
+    const u = d.units[id], pre = meals.length > 1 ? `「${meals.find(m => m.id === id).title}」` : "";
+    if (u.going === null) return { at: `q-${id}`, text: `${pre}請先選「參加」或「不參加」` };
+    if (!u.going) continue;
+    const k = kids(f).find(x => !u.kids[x.id]);
+    if (k) return { at: `kid-${id}-${k.id}`, text: `${pre}請選${k.name}要吃什麼` };
+    if (!unitTotal(u)) return { at: `q-${id}`, text: `${pre}現在是 0 人，都不去的話請選「不參加」` };
+  }
+  return null;
+}
+const unitText = u => {
+  const n = unitTotal(u), c = v => Object.values(u.kids || {}).filter(x => x === v).length;
+  return n ? `${n} 人（葷 ${u.adultsMeat + c("meat")}、素 ${u.adultsVeg + c("veg")}${c("share") ? `、小孩共食 ${c("share")}` : ""}）` : "不參加";
+};
+// 一家的回覆寫成幾行；後來才加的餐還沒回答時 missing 為 true
+function replyLines(ev, r) {
+  const meals = mealsOf(ev);
+  if (!meals.length) return { lines: [unitText(r)], missing: false };
+  return { lines: meals.map(m => (meals.length > 1 ? m.title + "：" : "") + (r.meals?.[m.id] ? unitText(r.meals[m.id]) : "還沒填")), missing: meals.some(m => !r.meals?.[m.id]) };
 }
 
 // ---------- render ----------
+// 重畫後把焦點放回原本的欄位或按鈕（鍵盤和報讀軟體才不會跳回最上面）
+function focusSelector(el) {
+  if (!el || el === document.body) return "";
+  if (el.id) return "#" + CSS.escape(el.id);
+  return el.dataset?.act ? Object.entries(el.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join("") : "";
+}
 function render() {
-  const app = document.getElementById("app");
-  const act = document.activeElement, focusId = act && act.id, selS = act?.selectionStart, selE = act?.selectionEnd;
-  app.className = "wrap" + (S.view === "admin" ? " wide" : "");
+  const app = document.getElementById("app"), root = document.documentElement;
+  const el = document.activeElement, sel = focusSelector(el), selS = el?.selectionStart, selE = el?.selectionEnd;
+  const admin = S.view === "admin" && S.isOwner;
+  root.dataset.view = admin ? "admin" : "fill";
+  root.dataset.size = store.get("rsvp.size") || "";
+  app.className = "wrap" + (admin ? " wide" : "");
   geoClose();
   app.innerHTML = renderHeader() + renderBody() + doneModal();
-  if (S.done) { document.getElementById("done-ok")?.focus(); return }
-  if (focusId) { const n = document.getElementById(focusId); if (n) { n.focus(); try { if (selS != null) n.setSelectionRange(selS, selE) } catch {} } }
+  if (S.done) {
+    [...app.children].forEach(c => { if (!c.classList.contains("modal-back")) c.inert = true });
+    document.getElementById("done-ok")?.focus(); return;
+  }
+  const n = sel && document.querySelector(sel);
+  if (n) { n.focus({ preventScroll: true }); try { if (selS != null) n.setSelectionRange(selS, selE) } catch {} }
 }
 
 // 送出成功後跳出的確認視窗；按下去回到首頁（從後台代填的回到後台）
@@ -409,14 +538,15 @@ function renderHeader() {
   const tabs = S.isOwner ? `<div class="seg" role="group" aria-label="切換畫面">
     <button data-act="view" data-v="fill" aria-pressed="${S.view === "fill"}">填寫</button>
     <button data-act="view" data-v="admin" aria-pressed="${S.view === "admin"}">後台</button></div>` : "";
+  const big = store.get("rsvp.size") === "lg";
   return `<header class="top"><div class="brand"><h1>家族聚會報名</h1></div>
-    ${tabs}</header>`;
+    ${tabs || `<button class="linkbtn" data-act="text-size" aria-pressed="${big}">${big ? "字變小" : "字放大"}</button>`}</header>`;
 }
 
 function renderBody() {
   if (S.loadErr && !S.ready) return `<div class="card empty"><b>資料載入失敗</b><span>${esc(S.loadErr)}</span><span><button class="btn" data-act="refresh">再試一次</button></span></div>`;
-  if (!S.ready) return `<div class="empty"><b>正在載入資料…</b><span>載入家庭名單與活動中</span></div>`;
-  return fixedBanner() + (S.view === "admin" && S.isOwner ? renderAdmin() : renderFill());
+  if (!S.ready) return `<div class="empty"><b>正在打開，請等幾秒…</b><span>第一次會比較久</span></div>`;
+  return S.view === "admin" && S.isOwner ? fixedBanner() + renderAdmin() : renderFill();
 }
 
 function fixedBanner() {
@@ -426,8 +556,16 @@ function fixedBanner() {
   }).join("");
 }
 
+// 首頁用的精簡版
+function fixedLine() {
+  return S.families.filter(f => f.fixed).map(f => {
+    const m = f.fixed.adultsMeat || 0, v = f.fixed.adultsVeg || 0;
+    return `<div class="pinned slim"><b>${esc(famName(f))}已經幫大家加進去了</b><span>${adults(f).map(x => esc(x.name)).join("、")}共 ${m + v} 人（${v} 素、${m} 葷），不用另外填。</span></div>`;
+  }).join("");
+}
+
 function eventHead(ev) {
-  const late = ev.open && ev.deadline && ev.deadline < new Date().toISOString().slice(0, 10);
+  const late = ev.open && ev.deadline && ev.deadline < todayTW();
   return `<div class="ev-head">
     <div class="actions"><span class="pill ${ev.open ? "open" : "closed"}">${ev.open ? "開放填寫" : "已截止"}</span><span class="pill done">${KIND[ev.kind] || "活動"}</span></div>
     <h2>${esc(ev.title)}</h2>
@@ -435,7 +573,7 @@ function eventHead(ev) {
     ${ev.address ? addrLine(ev.address, "copy-addr", ev.id) : ""}
     ${ev.desc ? `<p class="muted">${esc(ev.desc).replace(/\n/g, "<br>")}</p>` : ""}</div>`;
 }
-const addrLine = (address, act, id) => `<div class="addr"><span>地址　${esc(address)}</span><a class="btn ghost" href="${esc(mapsUrl(address))}" target="_blank" rel="noopener">在 Google 地圖開啟</a><button class="btn ghost" data-act="${act}" data-id="${id}">複製地址</button></div>`;
+const addrLine = (address, act, id) => `<div class="addr"><span>地址　${esc(address)}</span><a class="btn map" href="${esc(mapsUrl(address))}" target="_blank" rel="noopener">看地圖</a><button class="btn ghost" data-act="${act}" data-id="${id}">複製地址</button></div>`;
 
 // 行程時間軸：家人看的版本（admin 為 true 時加上排序與編輯按鈕）
 function planList(ev, admin) {
@@ -452,7 +590,7 @@ function planList(ev, admin) {
           <button class="btn ghost" data-act="it-del" data-id="${it.id}">刪除</button></div>`;
     if (admin && S.itForm && S.itForm.id === it.id) return `<li class="plan-item editing">${itemForm(S.itForm)}</li>`;
     return `<li class="plan-item">
-      <span class="plan-when">${esc(whenText(it.date, it.time)) || `第 ${i + 1} 站`}</span>
+      <span class="plan-when">${esc([it.date ? `${fmtDay(it.date)}（${weekday(it.date)}）` : "", it.time].filter(Boolean).join(" ")) || `第 ${i + 1} 站`}</span>
       <div class="plan-body">
         <div class="actions"><b>${esc(it.title)}</b><span class="pill ${it.kind === "meal" ? "meal" : "done"}">${it.kind === "meal" ? "用餐" : "行程"}</span></div>
         ${it.place ? `<span class="small muted">${esc(it.place)}</span>` : ""}
@@ -464,8 +602,7 @@ function planList(ev, admin) {
 }
 
 // ---------- 前台 ----------
-// 前台分兩步：先看活動清單，點進某個活動才看到活動資訊與行程，再往下選家庭、填人數餐點
-// 前台分兩步：先看活動／投票清單，點進去才看到資訊，再往下選家庭、填寫
+// 先選一次家庭（手機會記住），首頁就只看自己家哪些還沒填；點進活動直接看資訊、往下填
 function renderFill() {
   const poll = S.fillPoll ? S.polls.find(p => p.id === S.fillPoll) : null;
   if (poll) return renderFillPoll(poll);
@@ -473,106 +610,121 @@ function renderFill() {
   return ev ? renderFillEvent(ev) : renderFillList();
 }
 
+function familyPicker() {
+  return `<section class="card" id="form"><div><h2>請問你是哪一家？</h2><p class="muted">點你們家的名字，下次打開會記住。</p></div>
+    <div class="pick">${openFams().map(f => `<button data-act="family" data-id="${f.id}" aria-pressed="${f.id === S.familyId}"><b>${esc(famName(f))}</b><span>${memberNames(f)}</span></button>`).join("")}</div>
+    ${S.picking ? `<div><button class="linkbtn" data-act="pick-cancel">不換了</button></div>` : ""}</section>`;
+}
+
 function renderFillList() {
+  const f = curFamily(), choosing = !f || S.picking;
   const evs = S.events.filter(e => !isPast(e));
   const polls = S.polls.filter(p => !pollEnded(p)).sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"));
-  if (!evs.length && !polls.length) return `<div class="card empty"><b>目前還沒有活動</b><span>${S.isOwner ? "到「後台」新增聚餐、旅遊或投票。" : "活動建立後就能在這裡報名。"}</span></div>`;
+  const sync = S.stale ? `<p class="sync" role="status">${S.loadErr ? "目前連不上網路，這是上次看到的內容。" : "正在更新最新內容…"}</p>` : "";
+  if (!evs.length && !polls.length) return `${sync}<div class="card empty"><b>目前沒有要填的活動</b><span>${S.isOwner ? "到「後台」新增聚餐、旅遊或投票。" : "有新活動時會在 LINE 群組通知大家。"}</span></div>`;
+  if (!openFams().length) return `<div class="card empty"><b>還沒有家庭名單</b><span>${S.isOwner ? "到「後台 → 家庭名單」新增各家庭與成員。" : "請等候管理員建立家庭名單。"}</span></div>`;
   const pollCards = polls.map(p => {
-    const mine = S.familyId ? S.votes.get(pollKey(p.id, S.familyId)) : null;
-    const { voters } = pollTally(p);
-    return `<button class="ev-card poll-card" data-act="pick-poll" data-id="${p.id}">
-      <span class="actions"><span class="pill meal">投票中</span><span class="pill done">${POLL_KIND[p.kind]}</span>${mine ? `<span class="pill adm">你家已投</span>` : ""}</span>
-      <b>${esc(p.title)}</b>
-      <span class="small muted">${p.options.length} 個選項・${p.multi ? "可以選多個" : "只能選一個"}・已有 ${voters} 家投票</span>
-      ${p.deadline ? `<span class="small muted">投票截止 ${fmtDate(p.deadline)}</span>` : ""}
-      <span class="ev-card-go">去投票 →</span></button>`;
+    const v = f && S.votes.get(pollKey(p.id, f.id));
+    const picked = v ? p.options.filter(o => v.choices.includes(o.id)).map(o => o.label).join("、") : "";
+    return `<button class="ev2${v ? "" : " todo"}" data-act="pick-poll" data-id="${p.id}">
+      <span class="ev2-main"><b>${esc(p.title)}</b><span>投票・${p.multi ? "可以選好幾個" : "選一個"}</span></span>
+      ${!f ? "" : v ? `<span class="state done">✓ 已經投票<span>${esc(picked)}</span></span>` : `<span class="state todo">還沒投票${p.deadline ? `<span>${dueText(p.deadline)}</span>` : ""}</span>`}
+      <span class="go${v ? " quiet" : ""}">${v ? "看結果或修改" : "去投票"}</span></button>`;
   }).join("");
   const cards = evs.map(e => {
-    const mine = S.familyId ? S.responses.get(respKey(e.id, S.familyId)) : null;
-    const meals = mealsOf(e).length, plans = itemsOf(e).length;
-    return `<button class="ev-card" data-act="pick-event" data-id="${e.id}">
-      <span class="actions"><span class="pill ${e.open ? "open" : "closed"}">${e.open ? "開放報名" : "已截止"}</span><span class="pill done">${KIND[e.kind] || "活動"}</span>${mine ? `<span class="pill adm">你家已填</span>` : ""}</span>
-      <b>${esc(e.title)}</b>
-      <span class="small muted">${dateRange(e) || "日期未定"}${e.time ? " " + esc(e.time) : ""}${e.place ? "・" + esc(e.place) : ""}</span>
-      ${plans ? `<span class="small muted">${plans} 個行程${meals ? `，其中 ${meals} 餐要回報人數` : ""}</span>` : ""}
-      ${e.deadline ? `<span class="small muted">報名截止 ${fmtDate(e.deadline)}</span>` : ""}
-      <span class="ev-card-go">${e.open ? "查看活動並報名 →" : "查看活動 →"}</span></button>`;
+    const key = f && respKey(e.id, f.id), r = f && S.responses.get(key), reply = r && replyLines(e, r);
+    const half = f && drafts.get(key, r?.updatedAt || "");
+    const due = e.open && e.deadline ? `<span>${dueText(e.deadline)}</span>` : "";
+    const todo = e.open && (!r || reply.missing || half);
+    const state = !f ? "" : half ? `<span class="state todo">填到一半，還沒送出${due}</span>`
+      : r ? `<span class="state ${reply.missing ? "todo" : "done"}">${reply.missing ? "有新的一餐還沒填" : "✓ 已經填好"}${reply.lines.map(l => `<span>${esc(l)}</span>`).join("")}</span>`
+      : e.open ? `<span class="state todo">還沒填${due}</span>` : `<span class="state shut">已經截止</span>`;
+    return `<button class="ev2${f && todo ? " todo" : ""}" data-act="pick-event" data-id="${e.id}">
+      <span class="ev2-top">${calTile(e.date)}<span class="ev2-main"><b>${esc(e.title)}</b><span>${esc([longRange(e), e.time].filter(Boolean).join(" "))}</span>${e.place ? `<span>${esc(e.place)}</span>` : ""}</span></span>
+      ${state}<span class="go${f && !todo ? " quiet" : ""}">${!f ? "看活動內容" : half ? "繼續填" : todo ? "填寫" : e.open ? "查看或修改" : "查看"}</span></button>`;
   }).join("");
-  return `${polls.length ? `<section class="card"><div><h2>投票</h2><p class="small muted">幫忙選日期或餐廳，點進去選好按送出就可以。</p></div><div class="ev-cards">${pollCards}</div></section>` : ""}
-  ${evs.length ? `<section class="card"><div><h2>選擇活動</h2><p class="small muted">依日期排列，最近的活動在最上面。點進去會先看到活動資訊與行程，再往下填寫。</p></div><div class="ev-cards">${cards}</div></section>` : ""}`;
+  return `${sync}${fixedLine()}${choosing ? familyPicker() : `<div class="me"><div><b>${esc(famName(f))}</b><span>${memberNames(f)}</span></div><button class="linkbtn" data-act="change-family">我不是這一家</button></div>`}
+    ${polls.length ? `<h2>投票</h2>${pollCards}` : ""}
+    ${evs.length ? `<h2>活動</h2>${cards}` : ""}`;
+}
+
+const backBtn = () => `<div><button class="linkbtn" data-act="back-list">← ${S.fromAdmin ? "回後台" : "回首頁"}</button></div>`;
+const fillHead = (f, text) => `<div class="fill-head"><h2>${esc(famName(f))}${text}</h2>${S.fromAdmin ? "" : `<button class="linkbtn" data-act="change-family">換一家</button>`}</div>`;
+
+// 其他家填了沒：平常收起來，想看再點開
+function whoAnswered(yes, verb) {
+  const done = openFams().filter(yes), left = openFams().filter(f => !yes(f));
+  return `<details class="who" ${S.whoOpen ? "open" : ""}><summary>各家${verb}了沒（${done.length} / ${openFams().length}）</summary>
+    <p><b>已${verb}：</b>${done.map(f => esc(famName(f))).join("、") || "還沒有"}</p>${left.length ? `<p><b>還沒${verb}：</b>${left.map(f => esc(famName(f))).join("、")}</p>` : ""}</details>`;
 }
 
 function renderFillEvent(ev) {
-  const f = curFamily();
-  const back = `<div class="actions"><button class="btn ghost back" data-act="back-list">← 所有活動</button></div>`;
-  const plan = planList(ev, false);
-  const head = `<div class="card"><div class="label">活動資訊</div>${eventHead(ev)}</div>${plan ? `<section class="card"><h2 class="sec">行程</h2>${plan}</section>` : ""}`;
-  if (!openFams().length) return `${back}${head}<div class="card empty"><b>還沒有家庭名單</b><span>${S.isOwner ? "到「後台 → 家庭名單」新增各家庭與成員。" : "請等候管理員建立家庭名單。"}</span></div>`;
-  const fams = openFams().map(fm => {
-    const r = S.responses.get(respKey(ev.id, fm.id));
-    return `<button class="fam" data-act="family" data-id="${fm.id}" aria-pressed="${fm.id === S.familyId}">
-      <b>${esc(fm.name)}</b><span class="row"><span>大人 ${adults(fm).length}・小孩 ${kids(fm).length}</span>${r ? `<span class="pill done">已填</span>` : `<span class="pill todo">未填</span>`}</span></button>`;
-  }).join("");
-  return `${back}${head}
-  <section class="card"><h2 class="step"><span class="step-no">1</span>選擇你的家庭</h2><div class="fams">${fams}</div></section>
-  ${f ? renderForm(ev, f) : `<div class="card empty"><b>請先點選上方你的家庭</b><span>選好後會出現家中成員，再選擇葷素份數。</span></div>`}`;
+  const f = curFamily(), plan = planList(ev, false), items = itemsOf(ev);
+  const r = f && S.responses.get(respKey(ev.id, f.id));
+  // 主要地點已經列在行程裡時，上面就不再重複一次
+  const showAddr = ev.address && !items.some(i => i.address === ev.address);
+  const head = `<section class="card">
+      <div class="ev2-top">${calTile(ev.date)}<div class="ev2-main"><h2>${esc(ev.title)}</h2><span>${esc([longRange(ev), ev.time].filter(Boolean).join(" "))}</span>${ev.place && !items.length ? `<span>${esc(ev.place)}</span>` : ""}</div></div>
+      ${showAddr ? addrLine(ev.address, "copy-addr", ev.id) : ""}
+      ${ev.desc ? `<p>${esc(ev.desc).replace(/\n/g, "<br>")}</p>` : ""}
+      ${plan && !r && ev.open ? `<button class="btn primary" data-act="to-form">直接去填寫</button>` : ""}
+    </section>${plan ? `<section class="card"><h2 class="sec">行程</h2>${plan}</section>` : ""}`;
+  if (!openFams().length) return `${backBtn()}${head}<div class="card empty"><b>還沒有家庭名單</b><span>請等候管理員建立家庭名單。</span></div>`;
+  return `${backBtn()}${head}
+  ${!f || S.picking ? familyPicker() : renderForm(ev, f)}
+  ${whoAnswered(x => respondedOf(ev, x), "填")}`;
 }
 
-// 一餐的填寫區塊：大人葷素份數、每位小朋友的選擇
-function unitBlock(f, u, uid, meal, prevId, locked) {
-  const A = adults(f), K = kids(f);
-  const off = A.length - u.adultsMeat - u.adultsVeg;
-  const unset = K.filter(k => !u.kids[k.id]).length;
-  const kc = { meat: 0, veg: 0, share: 0, absent: 0 }; K.forEach(k => u.kids[k.id] && kc[u.kids[k.id]]++);
-  const total = u.adultsMeat + u.adultsVeg + kc.meat + kc.veg + kc.share;
-  const stepper = (cls, label, val, key) => `<div class="stepper ${cls}"><span class="name">${label}</span><span class="ctl">
-    <button data-act="adult" data-u="${uid}" data-k="${key}" data-d="-1" ${locked || val <= 0 ? "disabled" : ""} aria-label="${label}減一">−</button>
-    <span class="val num">${val}</span>
-    <button data-act="adult" data-u="${uid}" data-k="${key}" data-d="1" ${locked || off <= 0 ? "disabled" : ""} aria-label="${label}加一">＋</button></span></div>`;
-  const kidRows = K.map(k => `<div class="kid-row"><span class="who">${esc(k.name)}</span><div class="opts" role="group" aria-label="${esc(k.name)}的餐點">
-    ${KID_OPTS.map(([v, l]) => `<button class="opt ${v}" data-act="kid" data-u="${uid}" data-id="${k.id}" data-v="${v}" aria-pressed="${u.kids[k.id] === v}" ${locked ? "disabled" : ""}>${l}</button>`).join("")}</div></div>`).join("");
-  const body = `
-    ${A.length ? `<div class="block-head"><h4>大人（${A.length} 位）</h4><span class="absent-note">${off > 0 ? `${off} 位不出席` : "全員出席"}</span></div>
-      <div class="steppers">${stepper("meat", "葷食", u.adultsMeat, "adultsMeat")}${stepper("veg", "素食", u.adultsVeg, "adultsVeg")}</div>` : ""}
-    ${K.length ? `<div class="block-head"><h4>小朋友（${K.length} 位）</h4>${unset ? `<span class="pill todo">還有 ${unset} 位未選</span>` : ""}</div>${kidRows}` : ""}
-    <div class="tally num"><span>這一餐 <b>${total}</b> 人</span><span class="c-meat">葷食 <b>${u.adultsMeat + kc.meat}</b> 份</span><span class="c-veg">素食 <b>${u.adultsVeg + kc.veg}</b> 份</span>${kc.share ? `<span class="c-share">共食 <b>${kc.share}</b> 位</span>` : ""}</div>`;
-  if (!meal) return `<div class="block">${body}
-      <p class="small muted">葷＋素的份數就是出席的大人人數；沒算進去的視為不出席。「與家長共食」會算座位，但不另外點餐。</p></div>`;
-  return `<div class="unit">
-    <div class="unit-head"><div><h3>${esc(meal.title)}</h3><span class="small muted">${[whenText(meal.date, meal.time), meal.place].filter(Boolean).map(esc).join("・")}</span></div>
-      <div class="actions">${prevId ? `<button class="btn ghost" data-act="unit-copy" data-u="${uid}" data-from="${prevId}" ${locked ? "disabled" : ""}>跟上一餐一樣</button>` : ""}<button class="btn ghost" data-act="unit-absent" data-u="${uid}" ${locked ? "disabled" : ""}>這一餐不參加</button></div></div>
-    ${body}</div>`;
+// 一餐：先問要不要去，要去才展開大人葷素份數與每位小朋友的選擇
+function unitBlock(f, u, uid, meal, prev, need) {
+  const A = adults(f), K = kids(f), off = A.length - u.adultsMeat - u.adultsVeg;
+  const stepper = (cls, label, key, other) => `<div class="stepper ${cls}"><span class="name">${label}</span><span class="ctl">
+    <button data-act="adult" data-u="${uid}" data-k="${key}" data-d="-1" ${u[key] <= 0 ? "disabled" : ""} aria-label="${label}減一">−</button>
+    <span class="val num" aria-live="polite">${u[key]}</span>
+    <button data-act="adult" data-u="${uid}" data-k="${key}" data-d="1" ${off <= 0 && u[other] <= 0 ? "disabled" : ""} aria-label="${label}加一">＋</button></span></div>`;
+  const kidRows = K.map(k => `<div class="kid-row${need?.at === `kid-${uid}-${k.id}` ? " missing" : ""}" id="kid-${uid}-${k.id}"><span class="who">${esc(k.name)}</span><div class="opts" role="group" aria-label="${esc(k.name)}的餐點">
+    ${KID_OPTS.map(([v, l]) => `<button class="opt ${v}" data-act="kid" data-u="${uid}" data-id="${k.id}" data-v="${v}" aria-pressed="${u.kids[k.id] === v}">${l}</button>`).join("")}</div></div>`).join("");
+  const detail = u.going !== true ? "" : `
+    ${A.length ? `<div><h4>大人 ${A.length} 位，各要幾份？</h4><p class="hint">${off > 0 ? `目前有 ${off} 位不去。` : "全部都去。有人不去，就按「−」減掉。"}</p></div>
+      <div class="steppers">${stepper("meat", "葷食", "adultsMeat", "adultsVeg")}${stepper("veg", "素食", "adultsVeg", "adultsMeat")}</div>` : ""}
+    ${K.length ? `<div><h4>小朋友吃什麼？</h4><p class="hint">「與家長共食」有座位，但不另外點餐。</p>${kidRows}</div>` : ""}
+    <div class="tally num"><span>共 <b>${unitTotal(u)}</b> 人</span><span class="c-meat">葷 <b>${u.adultsMeat + Object.values(u.kids).filter(v => v === "meat").length}</b></span><span class="c-veg">素 <b>${u.adultsVeg + Object.values(u.kids).filter(v => v === "veg").length}</b></span></div>`;
+  return `<div class="q">
+    ${meal ? `<div class="q-head"><h3>${esc(meal.title)}</h3><span>${esc([meal.date ? `${fmtDay(meal.date)}（${weekday(meal.date)}）` : "", meal.time, meal.place].filter(Boolean).join(" "))}</span></div>` : ""}
+    <div class="choice${need?.at === `q-${uid}` ? " missing" : ""}" id="q-${uid}" role="group" aria-label="${meal ? esc(meal.title) : "這個活動"}要不要參加">
+      <button class="yes" data-act="going" data-u="${uid}" data-v="1" aria-pressed="${u.going === true}">參加</button>
+      <button class="no" data-act="going" data-u="${uid}" data-v="0" aria-pressed="${u.going === false}">不參加</button></div>
+    ${prev && prev.u.going !== null && u.going === null ? `<div><button class="btn" data-act="unit-copy" data-u="${uid}" data-from="${prev.id}">跟上一餐一樣</button></div>` : ""}
+    ${detail}</div>`;
 }
 
 function renderForm(ev, f) {
   const d = S.draft; if (!d) return "";
-  const r = S.responses.get(d.key);
-  const locked = !ev.open && !S.isOwner;
-  const meals = mealsOf(ev);
-  const units = meals.length ? meals.map((m, i) => unitBlock(f, d.units[m.id], m.id, m, i ? meals[i - 1].id : "", locked)).join("") : unitBlock(f, d.units._, "_", null, "", locked);
-  const unset = Object.values(d.units).reduce((n, u) => n + Object.values(u.kids).filter(v => !v).length, 0);
-  const log = (r?.log || []).slice(-5).reverse();
+  const r = S.responses.get(d.key), meals = mealsOf(ev), locked = !ev.open && !S.isOwner;
+  // 已經填過：先看到填了什麼，要改再按「修改」
+  if (r && !S.editing && !d.dirty && !S.fromAdmin && !replyLines(ev, r).missing) return `<section class="card" id="form">${fillHead(f, "")}
+      <div class="state done">✓ 已經填好了${replyLines(ev, r).lines.map(l => `<span>${esc(l)}</span>`).join("")}</div>
+      ${r.note ? `<p><b>備註：</b>${esc(r.note).replace(/\n/g, "<br>")}</p>` : ""}
+      <p class="hint">${r.who ? esc(r.who) + "，" : ""}${fmtTime(r.updatedAt)} 填寫${r.byAdmin ? "（管理員幫忙調整過）" : ""}</p>
+      ${locked ? `<div class="state shut">已經截止，要改請直接聯絡管理員。</div>` : `<button class="btn" data-act="edit-reply">修改</button>`}</section>`;
+  if (locked) return `<section class="card" id="form">${fillHead(f, "")}<div class="state shut">已經截止，要參加請直接聯絡管理員。</div></section>`;
+  const need = S.showNeed ? firstNeed(ev, f, d) : null;
+  const units = meals.length ? meals.map((m, i) => unitBlock(f, d.units[m.id], m.id, m, i ? { id: meals[i - 1].id, u: d.units[meals[i - 1].id] } : null, need)).join("") : unitBlock(f, d.units._, "_", null, null, need);
+  const log = S.isOwner ? (r?.log || []).slice(-5).reverse() : [];
   return `<section class="card" id="form">
-    <div class="block-head"><h2 class="step"><span class="step-no">2</span>${esc(f.name)}${meals.length ? `每一餐的人數（共 ${meals.length} 餐）` : "的人數與餐點"}</h2>
-      ${r ? `<span class="small muted">上次更新 ${fmtTime(r.updatedAt)}${r.byAdmin ? "（管理員調整）" : ""}</span>` : `<span class="pill todo">尚未填寫</span>`}</div>
-    <div class="members">${adults(f).map(m => `<span class="chip">${esc(m.name)}</span>`).join("")}${kids(f).map(m => `<span class="chip kid">${esc(m.name)}${/小孩/.test(m.name) ? "" : "・小孩"}</span>`).join("")}</div>
-    ${!ev.open && S.isOwner ? `<div class="banner info">活動已截止，你是管理員，仍可代為調整。</div>` : ""}
-    ${!ev.open && !S.isOwner ? `<div class="banner">此活動已截止，如需更改請直接聯絡管理員。</div>` : ""}
-    ${meals.length ? `<p class="small muted">每一餐分開填：不參加的那一餐按「這一餐不參加」；每一餐人數一樣的話，可以按「跟上一餐一樣」。</p>` : ""}
+    ${fillHead(f, "要參加嗎？")}
+    ${!ev.open ? `<div class="banner info">活動已截止，你是管理員，仍可代為調整。</div>` : r || !ev.deadline ? "" : `<p class="hint">${dueText(ev.deadline)}</p>`}
     ${units}
     <div class="block">
-      <label class="field" for="note"><span>備註（過敏、晚到、需要兒童椅等）</span><textarea id="note" data-bind="note" ${locked ? "disabled" : ""}>${esc(d.note)}</textarea></label>
-      <label class="field" for="who"><span>填寫人（選填，方便大家知道是誰填的）</span><input id="who" type="text" data-bind="who" maxlength="30" value="${esc(d.who)}" ${locked ? "disabled" : ""}></label>
-      <label class="field" for="email"><span>Email（選填）：填了會把這個活動加到你的 Google 日曆，並寄一封邀請信給你${ev.date ? "" : "（活動日期確定後才會寄出）"}${r?.hasEmail && !S.isOwner ? "。這一家已經有人留過 Email" : ""}</span><input id="email" type="email" data-bind="email" maxlength="120" autocomplete="email" placeholder="例：name@gmail.com" value="${esc(d.email)}" ${locked ? "disabled" : ""}></label>
+      <label class="field" for="note"><span>備註（可以不填）</span><span class="hint">例如過敏、會晚到、需要兒童椅</span><textarea id="note" data-bind="note">${esc(d.note)}</textarea></label>
+      <label class="field" for="who"><span>誰填的（可以不填）</span><input id="who" type="text" data-bind="who" maxlength="30" autocomplete="nickname" value="${esc(d.who)}"></label>
+      <label class="field" for="email"><span>Email（可以不填）</span><span class="hint">填了會收到 Google 日曆邀請${ev.date ? "" : "，等日期決定後寄出"}。${r?.hasEmail && !S.isOwner ? "你們家已經有人留過。" : ""}</span><input id="email" type="email" inputmode="email" data-bind="email" maxlength="120" autocomplete="email" autocapitalize="off" value="${esc(d.email)}"></label>
     </div>
     ${log.length ? `<div class="block"><div class="label">修改紀錄</div><div class="log">${log.map(l => `<span>${fmtTime(l.at)}　${esc(l.who || (l.admin ? "管理員" : "家人"))}${l.admin ? "（管理員）" : ""}　${esc(l.text)}</span>`).join("")}</div></div>` : ""}
-    <div class="actions">
-      <button class="btn" data-act="all-absent" ${locked ? "disabled" : ""}>${meals.length ? "全部都不參加" : "全家不克出席"}</button>
-      ${d.dirty && r ? `<button class="btn ghost" data-act="revert">還原成已送出的內容</button>` : ""}
-    </div>
+    ${r && !S.fromAdmin ? `<div><button class="linkbtn" data-act="revert">不改了，保留原本的</button></div>` : ""}
     <div class="submit-bar">
-      ${S.msg ? `<div class="notice ${S.msg.err ? "bad" : "ok"}" role="status">${esc(S.msg.text)}</div>` : unset ? `<div class="notice warn">還有 ${unset} 個小朋友的餐點沒選</div>` : ""}
-      <button class="btn primary big" data-act="save" ${locked || unset || S.saving ? "disabled" : ""}>${S.saving ? "送出中…" : r ? "更新回覆" : "送出回覆"}</button>
+      ${need || S.msg ? `<div class="notice bad" role="alert">${esc(need ? need.text : S.msg.text)}</div>` : ""}
+      <button class="btn primary big" data-act="save" ${S.saving ? "disabled" : ""}>${S.saving ? "正在送出，請等一下…" : r ? "送出修改" : "送出"}</button>
     </div>
   </section>`;
 }
@@ -832,51 +984,39 @@ function syncVoteDraft(force) {
 }
 
 function renderFillPoll(p) {
-  const f = curFamily(), ended = pollEnded(p), locked = ended && !S.isOwner;
-  const back = `<div class="actions"><button class="btn ghost back" data-act="back-list">← 所有活動</button></div>`;
-  const head = `<div class="card"><div class="label">投票</div><div class="ev-head">
-    <div class="actions"><span class="pill ${ended ? "closed" : "meal"}">${ended ? "已結束" : "投票中"}</span><span class="pill done">${POLL_KIND[p.kind]}</span></div>
-    <h2>${esc(p.title)}</h2>
-    <div class="meta"><span>${p.multi ? "可以選多個（每一個可以的都選）" : "只能選一個"}</span>${p.deadline ? `<span>投票截止　${fmtDate(p.deadline)}</span>` : ""}</div>
-    ${p.desc ? `<p class="muted">${esc(p.desc).replace(/\n/g, "<br>")}</p>` : ""}</div></div>
-    <section class="card"><h2 class="sec">目前結果</h2>${pollResults(p)}</section>`;
-  const fams = openFams().map(fm => {
-    const v = S.votes.get(pollKey(p.id, fm.id));
-    return `<button class="fam" data-act="family" data-id="${fm.id}" aria-pressed="${fm.id === S.familyId}">
-      <b>${esc(fm.name)}</b><span class="row"><span>大人 ${adults(fm).length}・小孩 ${kids(fm).length}</span>${v ? `<span class="pill done">已投</span>` : `<span class="pill todo">未投</span>`}</span></button>`;
-  }).join("");
-  let form = `<div class="card empty"><b>請先點選上方你的家庭</b><span>選好後就可以投票。</span></div>`;
-  const d = S.voteDraft;
-  if (f && d) {
-    const v = S.votes.get(d.key);
-    form = `<section class="card" id="form">
-      <div class="block-head"><h2 class="step"><span class="step-no">2</span>${esc(f.name)}的選擇</h2>${v ? `<span class="small muted">上次更新 ${fmtTime(v.updatedAt)}</span>` : `<span class="pill todo">尚未投票</span>`}</div>
-      ${ended && S.isOwner ? `<div class="banner info">投票已結束，你是管理員，仍可代為調整。</div>` : ""}
-      ${locked ? `<div class="banner">這個投票已經結束了。</div>` : ""}
-      <p class="small muted">${p.multi ? "可以點好幾個，再點一次就取消。" : "點一個你要的選項。"}</p>
-      <div class="vote-opts">${p.options.map(o => `<button class="opt vote" data-act="vote-pick" data-id="${o.id}" aria-pressed="${d.choices.includes(o.id)}" ${locked ? "disabled" : ""}>
-        <span>${esc(o.label)}</span>${o.address ? `<small>${esc(o.address)}</small>` : ""}</button>`).join("")}</div>
-      <label class="field" for="vwho"><span>填寫人（選填）</span><input id="vwho" type="text" data-bind="vwho" maxlength="30" value="${esc(d.who)}" ${locked ? "disabled" : ""}></label>
+  const f = curFamily(), ended = pollEnded(p), locked = ended && !S.isOwner, d = S.voteDraft, { by } = pollTally(p);
+  const head = `<section class="card"><div><h2>${esc(p.title)}</h2><p class="muted">${ended ? "投票已經結束" : p.multi ? "可以的都點起來，可以選好幾個" : "選一個"}${!ended && p.deadline ? "・" + dueText(p.deadline).replace("現在還可以填", "") : ""}</p></div>
+    ${p.desc ? `<p>${esc(p.desc).replace(/\n/g, "<br>")}</p>` : ""}</section>`;
+  let form = "";
+  if (!f || S.picking) form = familyPicker();
+  else if (d && !locked) {
+    const v = S.votes.get(d.key), none = S.showNeed && !d.choices.length;
+    form = `<section class="card" id="form">${fillHead(f, "要選哪個？")}
+      ${ended ? `<div class="banner info">投票已結束，你是管理員，仍可代為調整。</div>` : ""}
+      <div class="vote-opts${none ? " missing" : ""}" id="vote-opts" role="group" aria-label="投票選項">${p.options.map(o => `<button class="opt vote" data-act="vote-pick" data-id="${o.id}" aria-pressed="${d.choices.includes(o.id)}">
+        <span class="row"><span>${esc(o.label)}</span><span class="num">${(by[o.id] || []).length} 家</span></span>${o.address ? `<small>${esc(o.address)}</small>` : ""}</button>`).join("")}</div>
+      <label class="field" for="vwho"><span>誰填的（可以不填）</span><input id="vwho" type="text" data-bind="vwho" maxlength="30" autocomplete="nickname" value="${esc(d.who)}"></label>
       <div class="submit-bar">
-        ${S.msg ? `<div class="notice ${S.msg.err ? "bad" : "ok"}" role="status">${esc(S.msg.text)}</div>` : !d.choices.length ? `<div class="notice warn">請至少選一個</div>` : ""}
-        <button class="btn primary big" data-act="vote-save" ${locked || !d.choices.length || S.saving ? "disabled" : ""}>${S.saving ? "送出中…" : v ? "更新投票" : "送出投票"}</button>
+        ${none || S.msg ? `<div class="notice bad" role="alert">${esc(none ? "請先點一個選項" : S.msg.text)}</div>` : ""}
+        <button class="btn primary big" data-act="vote-save" ${S.saving ? "disabled" : ""}>${S.saving ? "正在送出，請等一下…" : v ? "送出修改" : "送出投票"}</button>
       </div></section>`;
   }
-  return `${back}${head}
-  <section class="card"><h2 class="step"><span class="step-no">1</span>選擇你的家庭</h2><div class="fams">${fams}</div></section>
-  ${form}`;
+  return `${backBtn()}${head}${form}
+  <section class="card"><h2 class="sec">目前結果</h2>${pollResults(p)}</section>
+  ${whoAnswered(x => !!S.votes.get(pollKey(p.id, x.id)), "投")}`;
 }
 
 async function saveVote() {
   const p = S.polls.find(x => x.id === S.fillPoll), f = curFamily(), d = S.voteDraft;
   if (!p || !f || !d) return;
-  S.saving = true; S.msg = null; render();
-  store.set("rsvp.who", d.who.trim());
+  if (!d.choices.length) { showNeed("vote-opts"); return }
+  S.saving = true; S.msg = null; S.rev++; S.pending = null; render();
+  if (!S.fromAdmin) store.set("rsvp.who", d.who.trim());
   try {
     const data = await api("savePollVote", { pollId: p.id, familyId: f.id, choices: d.choices, who: d.who }, ADMIN_KEY);
-    S.saving = false; apply(data); syncVoteDraft(true);
+    S.saving = false; S.rev++; d.dirty = false; apply(data);
     const labels = p.options.filter(o => d.choices.includes(o.id)).map(o => o.label).join("、");
-    S.done = { title: "投票完成！", lines: [`${f.name}的投票已經送出。`, `你選了：${labels}`] }; render();
+    S.done = { title: "投票完成！", lines: [`${famName(f)}選了：${labels}`, leftover(f)].filter(Boolean) }; render();
   } catch (e) { S.saving = false; flash("msg", errText(e), true) }
 }
 
@@ -962,7 +1102,9 @@ function apply(data) {
   S.isOwner = !!data.admin;
   if (S.adminEvent && !S.events.some(e => e.id === S.adminEvent)) S.adminEvent = null;
   if (S.fillEvent && !S.events.some(e => e.id === S.fillEvent)) S.fillEvent = null;
-  S.ready = true; S.loadErr = null;
+  const first = !S.ready; S.ready = true; S.loadErr = null;
+  // 從活動連結直接進來時，等資料裡有那個活動才跳過去
+  if (first || (location.hash && !S.fillEvent && !S.fillPoll && !S.fromAdmin && S.view !== "admin")) readRoute();
   if (!S.events.some(e => e.id === S.eventId)) S.eventId = (S.events.find(e => e.open && !isPast(e)) || S.events[0])?.id || null;
   if (!openFams().some(f => f.id === S.familyId)) S.familyId = null;
   // 行程的餐數變了（例如管理員剛加了一間餐廳）就重建草稿
@@ -972,42 +1114,85 @@ function apply(data) {
   render();
   return data;
 }
-async function refresh() {
-  try { apply(await api("getData", ADMIN_KEY)) } catch (e) { S.loadErr = errText(e); render() }
+const typing = () => /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement?.tagName || "");
+// 手指還按在畫面上時也先別重畫，不然按得比較久的那一下會失效
+let pressing = false;
+const busyHands = () => pressing || typing();
+const flushPending = () => setTimeout(() => { if (S.pending && !busyHands() && !S.saving) { const data = S.pending; S.pending = null; apply(data) } }, 250);
+document.addEventListener("pointerdown", () => { pressing = true });
+for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, () => { pressing = false; flushPending() });
+document.addEventListener("focusout", flushPending);
+async function refresh(auto) {
+  const rev = S.rev;
+  try {
+    const data = await api("getData", ADMIN_KEY), sig = JSON.stringify(data);
+    if (rev !== S.rev || S.saving || S.busy) return; // 這段時間有人送出過，這份就舊了
+    const same = sig === S.sig && !S.stale && !S.loadErr;
+    S.sig = sig; S.stale = false;
+    if (!ADMIN_KEY) store.set("rsvp.cache", sig);
+    if (auto && same) { flushPending(); return }
+    // 正在打字就先不重畫，不然注音打到一半會被打斷；離開欄位後再更新
+    if (busyHands()) { S.pending = data; return }
+    S.pending = null; apply(data);
+  } catch (e) { S.loadErr = errText(e); if (!S.ready || (S.stale && !typing())) render() }
 }
+
 // 管理動作：送到伺服器，成功後用回傳的最新資料重畫
 async function adminCall(fn, ...args) {
-  S.busy = true; render();
-  try { const data = await api(fn, ADMIN_KEY, ...args); S.busy = false; apply(data); return data }
+  S.busy = true; S.rev++; S.pending = null; render();
+  try { const data = await api(fn, ADMIN_KEY, ...args); S.busy = false; S.rev++; apply(data); return data }
   catch (e) { S.busy = false; flash("adminMsg", errText(e), true); return null }
 }
+
+// ---------- 頁面切換 ----------
+// 每個活動有自己的網址（#e-…），手機按「返回」會回到首頁，不會整頁關掉
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function readRoute() {
+  const m = location.hash.match(/^#([ep])-(.+)$/);
+  S.fillEvent = m && m[1] === "e" && S.events.some(e => e.id === m[2]) ? m[2] : null;
+  S.fillPoll = m && m[1] === "p" && S.polls.some(p => p.id === m[2]) ? m[2] : null;
+  if (S.fillEvent) S.eventId = S.fillEvent;
+  S.editing = S.showNeed = S.picking = false; S.msg = null; S.done = null;
+}
+function openPage(hash) { history.pushState({ inApp: true }, "", location.pathname + location.search + hash); showRoute() }
+function showRoute() { readRoute(); syncDraft(true); syncVoteDraft(true); render(); window.scrollTo(0, 0) }
+function goHome() {
+  if (S.fromAdmin) { leaveProxy(); S.view = "admin"; render(); window.scrollTo(0, 0); return }
+  if (history.state?.inApp) { history.back(); return }
+  history.replaceState(null, "", location.pathname + location.search); showRoute();
+}
+// 結束後台代填：換回管理員自己的家庭
+function leaveProxy() { S.fromAdmin = false; S.done = null; S.msg = null; S.fillEvent = S.fillPoll = null; S.showNeed = false; S.familyId = store.get("rsvp.family"); if (!openFams().some(f => f.id === S.familyId)) S.familyId = null; syncDraft(true); syncVoteDraft(true) }
+window.addEventListener("popstate", () => { if (S.ready && S.view !== "admin" && !S.fromAdmin) showRoute() });
 
 // ---------- actions ----------
 function flash(key, text, err) { S[key] = { text, err }; render(); if (!err) setTimeout(() => { if (S[key]?.text === text) { S[key] = null; render() } }, 8000) }
 
-// 確認視窗裡的摘要：每一餐幾個人、葷素各幾份
-function rsvpSummary(ev, d) {
-  const one = u => {
-    const kc = { meat: 0, veg: 0, share: 0 };
-    Object.values(u.kids).forEach(v => { if (v in kc) kc[v]++ });
-    const n = u.adultsMeat + u.adultsVeg + kc.meat + kc.veg + kc.share;
-    return n ? `${n} 人（葷 ${u.adultsMeat + kc.meat}、素 ${u.adultsVeg + kc.veg}${kc.share ? `、共食 ${kc.share}` : ""}）` : "不參加";
-  };
-  const meals = mealsOf(ev);
-  return meals.length ? meals.map(m => `${m.title}：${one(d.units[m.id])}`) : [`出席：${one(d.units._)}`];
+// 送出後順便提醒這一家還有哪些沒填
+function leftover(f) {
+  if (S.fromAdmin) return "";
+  const left = [...S.events.filter(e => e.open && !isPast(e) && !S.responses.get(respKey(e.id, f.id))), ...S.polls.filter(p => !pollEnded(p) && !S.votes.get(pollKey(p.id, f.id)))].map(x => `「${x.title}」`);
+  return left.length ? `還有${left.join("、")}還沒填，回首頁可以接著填。` : "";
+}
+// 按了送出但還有沒填的：把畫面帶到那裡
+function showNeed(id) {
+  S.showNeed = true; S.msg = null; render();
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 const calLine = (c, email) => c === "added" ? `行事曆邀請已寄到 ${email}` : c === "nodate" ? "活動日期確定後，會把行事曆邀請寄到你的信箱。" : c === "failed" ? "加入行事曆沒有成功，請告訴管理員。" : "";
-const calMsg = (c, email) => c === "added" ? `已送出，謝謝！行事曆邀請已寄到 ${email}` : c === "nodate" ? "已送出，謝謝！活動日期確定後，會把行事曆邀請寄到你的信箱。" : c === "failed" ? "已送出，但加入行事曆沒有成功，請告訴管理員。" : "已送出，謝謝！";
 async function saveResponse() {
   const ev = curEvent(), f = curFamily(), d = S.draft;
   if (!ev || !f || !d) return;
-  S.saving = true; S.msg = null; render();
-  store.set("rsvp.who", d.who.trim());
+  const need = firstNeed(ev, f, d);
+  if (need) { showNeed(need.at); return }
+  S.saving = true; S.msg = null; S.showNeed = false; S.rev++; S.pending = null; render();
+  if (!S.fromAdmin) store.set("rsvp.who", d.who.trim());
   if (!S.isOwner) store.set("rsvp.email", d.email.trim());
   try {
-    const data = await api("saveResponse", { eventId: ev.id, familyId: f.id, units: d.units, note: d.note, who: d.who, email: d.email.trim() }, ADMIN_KEY);
-    S.saving = false; d.dirty = false; apply(data); syncDraft(true);
-    S.done = { title: "填寫完成！", lines: [`${f.name}的回覆已經送出。`, ...rsvpSummary(ev, d), calLine(data.calendar, d.email.trim())].filter(Boolean) }; render();
+    const data = await api("saveResponse", { eventId: ev.id, familyId: f.id, units: Object.fromEntries(Object.entries(d.units).map(([id, { going, ...u }]) => [id, u])), note: d.note, who: d.who, email: d.email.trim() }, ADMIN_KEY);
+    S.saving = false; S.rev++; S.editing = false; d.dirty = false; if (!S.fromAdmin) drafts.drop(d.key); apply(data);
+    const r = S.responses.get(d.key);
+    S.done = { title: "填寫完成！", lines: [`${famName(f)}已經送出。`, ...(r ? replyLines(ev, r).lines : []), calLine(data.calendar, d.email.trim()), leftover(f)].filter(Boolean) }; render();
   } catch (e) { S.saving = false; flash("msg", errText(e), true) }
 }
 
@@ -1055,25 +1240,27 @@ const blankItem = ev => ({ id: null, eventId: ev.id, kind: "meal", title: "", da
 
 async function act(a, ds) {
   const ev = curEvent();
-  const msgKey = S.view === "admin" ? "adminMsg" : "msg";
   switch (a) {
     case "refresh": return refresh();
-    case "view": S.view = ds.v; S.confirm = null; store.set("rsvp.view", ds.v); break;
-    case "pick-event": S.fillEvent = S.eventId = ds.id; store.set("rsvp.event", ds.id); S.msg = null; syncDraft(true); render(); window.scrollTo(0, 0); return;
-    case "done-ok": {
-      const toAdmin = S.fromAdmin;
-      S.done = null; S.msg = null; S.fromAdmin = false; S.fillEvent = null; S.fillPoll = null;
-      if (toAdmin) S.view = "admin";
-      render(); window.scrollTo(0, 0); return;
-    }
-    case "back-list": S.fromAdmin = false; S.fillEvent = null; S.fillPoll = null; S.msg = null; render(); window.scrollTo(0, 0); return;
-    case "pick-poll": S.fillPoll = ds.id; S.fillEvent = null; S.msg = null; syncVoteDraft(true); render(); window.scrollTo(0, 0); return;
+    case "view": if (S.fromAdmin) leaveProxy(); S.view = ds.v; S.confirm = null; store.set("rsvp.view", ds.v); break;
+    case "pick-event": store.set("rsvp.event", ds.id); openPage("#e-" + ds.id); return;
+    case "pick-poll": openPage("#p-" + ds.id); return;
+    case "done-ok": S.done = null; goHome(); return;
+    case "back-list": goHome(); return;
+    case "text-size": store.set("rsvp.size", store.get("rsvp.size") === "lg" ? "" : "lg"); break;
+    case "change-family": S.picking = true; render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
+    case "pick-cancel": S.picking = false; break;
+    case "to-form": document.getElementById("form")?.scrollIntoView({ behavior: "smooth", block: "start" }); return;
+    case "edit-reply": S.editing = true; break;
+    case "going": { const f = curFamily(), u = S.draft.units[ds.u], yes = ds.v === "1";
+      if (yes && u.going !== true) Object.assign(u, blankUnit(f)); else if (!yes) unitAbsent(f, u);
+      u.going = yes; S.draft.dirty = true; S.msg = null; break }
     case "vote-pick": { const p = S.polls.find(x => x.id === S.fillPoll), d = S.voteDraft; if (!p || !d) break;
       d.choices = p.multi ? (d.choices.includes(ds.id) ? d.choices.filter(c => c !== ds.id) : [...d.choices, ds.id]) : [ds.id];
       d.dirty = true; S.msg = null; break }
     case "vote-save": return saveVote();
     case "open-poll": S.adminPoll = ds.id; S.adminEvent = null; S.pollForm = null; S.confirm = null; S.adminMsg = null; render(); window.scrollTo(0, 0); return;
-    case "admin-vote": S.fromAdmin = true; S.view = "fill"; S.fillPoll = S.adminPoll; S.fillEvent = null; S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; syncVoteDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
+    case "admin-vote": S.fromAdmin = true; S.view = "fill"; S.fillPoll = S.adminPoll; S.fillEvent = null; S.familyId = ds.id; S.picking = false; S.msg = null; syncVoteDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
     case "poll-new": S.pollForm = { id: null, title: "", kind: "date", multi: "true", deadline: "", desc: "", options: [blankOpt(), blankOpt()] }; break;
     case "poll-edit": S.pollForm = pollToForm(S.polls.find(x => x.id === ds.id)); break;
     case "poll-cancel": S.pollForm = null; break;
@@ -1091,21 +1278,27 @@ async function act(a, ds) {
     case "poll-del-yes": { S.confirm = null; const data = await adminCall("adminDeletePoll", ds.id); if (data) { S.adminPoll = null; flash("adminMsg", "投票已刪除") } return }
     case "open-event": S.adminEvent = ds.id; S.eventId = ds.id; store.set("rsvp.event", ds.id); S.evForm = null; S.itForm = null; S.confirm = null; S.exportUrl = null; S.adminMsg = null; syncDraft(true); render(); window.scrollTo(0, 0); return;
     case "close-event": S.adminEvent = null; S.adminPoll = null; S.pollForm = null; S.evForm = null; S.itForm = null; S.confirm = null; S.adminMsg = null; render(); window.scrollTo(0, 0); return;
-    case "family": S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; syncDraft(true); syncVoteDraft(true); render(); document.getElementById("form")?.scrollIntoView({ behavior: "smooth", block: "start" }); return;
-    case "adult": { const f = curFamily(), u = S.draft.units[ds.u]; const v = u[ds.k] + Number(ds.d); const other = ds.k === "adultsMeat" ? u.adultsVeg : u.adultsMeat;
-      if (v >= 0 && v + other <= adults(f).length) { u[ds.k] = v; S.draft.dirty = true; S.msg = null } break }
+    case "family": S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; S.picking = S.editing = S.showNeed = false; syncDraft(true); syncVoteDraft(true); render();
+      if (S.fillEvent || S.fillPoll) document.getElementById("form")?.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
+      return;
+    case "adult": { const u = S.draft.units[ds.u], n = adults(curFamily()).length, other = ds.k === "adultsMeat" ? "adultsVeg" : "adultsMeat", v = u[ds.k] + Number(ds.d);
+      if (v < 0 || v > n) break;
+      // 人數已滿時按「＋」，就從另一邊移一位過來（全葷改成一位吃素，只要按一下）
+      if (v + u[other] > n) u[other]--;
+      u[ds.k] = v; S.draft.dirty = true; S.msg = null; break }
     case "kid": S.draft.units[ds.u].kids[ds.id] = ds.v; S.draft.dirty = true; S.msg = null; break;
-    case "unit-absent": unitAbsent(curFamily(), S.draft.units[ds.u]); S.draft.dirty = true; S.msg = null; break;
     case "unit-copy": S.draft.units[ds.u] = JSON.parse(JSON.stringify(S.draft.units[ds.from])); S.draft.dirty = true; S.msg = null; break;
-    case "all-absent": { const f = curFamily(); Object.values(S.draft.units).forEach(u => unitAbsent(f, u)); S.draft.dirty = true; S.msg = null; break }
-    case "revert": syncDraft(true); break;
+    case "revert": drafts.drop(S.draft.key); S.editing = S.showNeed = false; S.msg = null; syncDraft(true); break;
     case "save": return saveResponse();
-    case "admin-edit": S.fromAdmin = true; S.view = "fill"; S.fillEvent = S.eventId; S.familyId = ds.id; store.set("rsvp.family", ds.id); S.msg = null; syncDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
+    case "admin-edit": S.fromAdmin = true; S.view = "fill"; S.fillPoll = null; S.fillEvent = S.eventId; S.familyId = ds.id; S.picking = false; S.msg = null; syncDraft(true); render(); document.getElementById("form")?.scrollIntoView({ block: "start" }); return;
     case "copy-url": { const ok = await copyText(PUBLIC_URL, document.getElementById("pub-url")); if (!ok) document.getElementById("pub-url")?.select(); return }
     case "copy-addr": case "copy-it-addr": {
       const src = a === "copy-addr" ? S.events.find(e => e.id === ds.id) : S.items.find(i => i.id === ds.id);
       const ok = await copyText(src?.address || "");
-      flash(msgKey, ok ? "地址已複製" : "瀏覽器不允許複製，請長按地址手動複製", !ok); return;
+// 直接在按下的按鈕上回報結果
+      const b = document.querySelector(`[data-act="${a}"][data-id="${ds.id}"]`);
+      if (b) { b.textContent = ok ? "已複製" : "請長按地址複製"; setTimeout(() => { b.textContent = "複製地址" }, 3000) }
+      return;
     }
     case "tsv": {
       const tsv = tableRows(ev).map(r => r.map(c => String(c ?? "").replace(/[\t\n]/g, " ")).join("\t")).join("\n");
@@ -1172,6 +1365,7 @@ async function act(a, ds) {
     case "fam-move": return adminCall("adminMoveFamily", ds.id, Number(ds.d));
     case "bulk": { const data = await adminCall("adminBulk", S.bulk); if (data) { S.bulk = ""; flash("adminMsg", `已匯入 ${data.imported} 個家庭`) } return }
   }
+  drafts.keep();
   render();
 }
 
@@ -1183,7 +1377,7 @@ document.addEventListener("click", e => {
 });
 function onField(e) {
   const k = e.target.dataset?.bind; if (!k) return;
-  if (k === "note" || k === "who" || k === "email") { S.draft[k] = e.target.value; S.draft.dirty = true; return }
+  if (k === "note" || k === "who" || k === "email") { if (S.draft[k] !== e.target.value) { S.draft[k] = e.target.value; S.draft.dirty = true; drafts.keep() } return }
   if (k === "vwho") { if (S.voteDraft) { S.voteDraft.who = e.target.value; S.voteDraft.dirty = true } return }
   // 換投票類型時，選項欄位要換成日期／餐廳／文字
   if (k === "pollForm.kind" && e.type === "change") { S.pollForm.kind = e.target.value; render(); return }
@@ -1276,11 +1470,14 @@ window.addEventListener("resize", geoClose);
 
 document.addEventListener("change", onField);
 
-// 每 30 秒自動更新一次，看得到其他家庭剛送出的狀態
-// 不需要手動重新整理：每 30 秒自動更新，切回這個頁面（例如從 LINE 回來）時也會馬上更新
-const autoRefresh = () => { if (document.visibilityState === "visible" && !S.saving && !S.busy) refresh() };
+// 每 30 秒自動更新，切回這個頁面（例如從 LINE 回來）時也會馬上更新
+const autoRefresh = () => { if (document.visibilityState === "visible" && !S.saving && !S.busy) refresh(true) };
 setInterval(autoRefresh, 30000);
 document.addEventListener("visibilitychange", autoRefresh);
+document.addEventListener("toggle", e => { if (e.target.matches?.("details.who")) S.whoOpen = e.target.open }, true);
+// 先用上次看過的內容立刻顯示，再到背景拿最新的（試算表要 3、4 秒才回應）
+if (!ADMIN_KEY) try { const c = store.get("rsvp.cache"); if (c) { S.stale = true; S.sig = c; apply(JSON.parse(c)) } } catch { S.ready = false; S.stale = false }
+if (!S.ready) render();
 refresh();
 })();
 </script>
